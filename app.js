@@ -28,9 +28,6 @@ app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Uploaded images: /uploads/items/xxx.jpg -> main_network/public/uploads/items/xxx.jpg
-app.use('/uploads', express.static(
-    path.join(__dirname, 'public', 'uploads')
-));
 
 app.use(async (req, res, next) => {
     try {

@@ -1,4 +1,4 @@
-const fs = require("fs");
+// const fs = require("fs");
 const path = require("path");
 const { default: mongoose } = require('mongoose');
 
@@ -7,6 +7,7 @@ const Item = require("../model/item");
 const Category = require("../model/category");
 const Service = require("../model/service");
 const Whatsapp = require("../model/whatsapp");
+const { uploadToCloud, deleteFromCloud } = require("../middleware/uploadItem");
 
 // Removes files multer already saved when the request fails
 const removeUploadedFiles = (files) => {
@@ -480,124 +481,78 @@ module.exports = {
 
 
     add_item: async (req, res) => {
-        try {
-            const { name, category, brand, description } = req.body;
+    let images = [];
 
-            // Validate required fields
-            if (!name || !category || !description) {
-                removeUploadedFiles(req.files);
-                return res.status(400).json({
-                    success: false,
-                    message: "Please fill in all required fields."
-                });
-            }
+    try {
+        const { name, category, brand, description } = req.body;
 
-            // Validate image count
-            if (!req.files || req.files.length < 1 || req.files.length > 4) {
-                removeUploadedFiles(req.files);
-                return res.status(400).json({
-                    success: false,
-                    message: "Please upload 1 to 4 images."
-                });
-            }
-
-            // Check if category exists
-            const categoryExists = await Category.findById(category);
-
-            if (!categoryExists) {
-                removeUploadedFiles(req.files);
-                return res.status(400).json({
-                    success: false,
-                    message: "Selected category does not exist."
-                });
-            }
-
-            // Prepare image paths (web URLs served from /uploads)
-            const images = req.files.map((file) => ({
-                url: `/uploads/items/${file.filename}`,
-                publicId: file.filename
-            }));
-
-            // Create item
-            const newItem = new Item({
-                name,
-                category,
-                brand: brand || "",
-                description,
-                images,
-
-                // Change this if your authentication middleware
-                // stores the admin ID under a different property.
-                createdBy: req.admin?._id || req.admin?.id
-            });
-
-            // Save to MongoDB
-            await newItem.save();
-
-            return res.status(201).json({
-                success: true,
-                message: "Item added successfully!",
-                item: newItem
-            });
-
-        } catch (error) {
-            console.error("Add item error:", error);
-
-            // Remove uploaded files if saving fails
-            removeUploadedFiles(req.files);
-
-            if (error.name === "ValidationError") {
-                return res.status(400).json({
-                    success: false,
-                    message: error.message
-                });
-            }
-
-            if (error.name === "CastError") {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid category selected."
-                });
-            }
-
-            return res.status(500).json({
+        if (!name || !category || !description) {
+            return res.status(400).json({
                 success: false,
-                message: "Unable to add item. Please try again."
+                message: "Please fill in all required fields."
             });
         }
-    },
 
-    // get_products: async (req, res) => {
-    //     try {
-    //         const [products, categories] = await Promise.all([
-    //             Item.find()
-    //                 .populate("category", "name")
-    //                 .sort({ createdAt: -1 })
-    //                 .lean(),
+        if (!req.files || req.files.length < 1 || req.files.length > 4) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload 1 to 4 images."
+            });
+        }
 
-    //             Category.find({ type: "Product" })
-    //                 .sort({ name: 1 })
-    //                 .lean()
-    //         ]);
+        const categoryExists = await Category.findOne({ _id: category, type: "product" });
 
-    //         console.log(
-    //             products.map(product => ({
-    //                 name: product.name,
-    //                 images: product.images,
-    //                 coverImage: product.coverImage
-    //             }))
-    //         );
+        if (!categoryExists) {
+            return res.status(400).json({
+                success: false,
+                message: "Selected category does not exist."
+            });
+        }
 
-    //         return res.render("./adminViews/products", {
-    //             products,
-    //             categories
-    //         });
+        // Upload only after all checks pass
+        images = await uploadToCloud(req.files);
 
-    //     } catch (error) {
-    //         console.error("Error loading products:", error);
-    //         return res.status(500).send("Unable to load products.");
-    //     }
-    // },
+        const newItem = new Item({
+            name,
+            category,
+            brand: brand || "",
+            description,
+            images,
+            createdBy: req.admin?._id || req.admin?.id
+        });
+
+        await newItem.save();
+
+        return res.status(201).json({
+            success: true,
+            message: "Item added successfully!",
+            item: newItem
+        });
+
+    } catch (error) {
+        console.error("Add item error:", error);
+
+        // Saving failed: remove what was already uploaded
+        if (images.length) {
+            await deleteFromCloud(images.map((img) => img.publicId));
+        }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({ success: false, message: error.message });
+        }
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ success: false, message: "Invalid category selected." });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to add item. Please try again."
+        });
+    }
+},
+
+   
 
     get_products: async (req, res) => {
         try {
@@ -652,108 +607,89 @@ module.exports = {
     },
 
     update_item: async (req, res) => {
-        const newFiles = req.files || [];
+    const newFiles = req.files || [];
+    let addedImages = [];
 
-        try {
-            const { name, category, brand, description } = req.body;
+    try {
+        const { name, category, brand, description } = req.body;
 
-            // One selected removal arrives as a string, several as an array
-            let removeImages = req.body.removeImages || [];
-            if (!Array.isArray(removeImages)) removeImages = [removeImages];
+        let removeImages = req.body.removeImages || [];
+        if (!Array.isArray(removeImages)) removeImages = [removeImages];
 
-            if (!name || !category || !description) {
-                removeUploadedFiles(newFiles);
-                return res.status(400).json({
-                    success: false,
-                    message: "Please fill in all required fields."
-                });
-            }
-
-            const item = await Item.findById(req.params.id);
-
-            if (!item) {
-                removeUploadedFiles(newFiles);
-                return res.status(404).json({
-                    success: false,
-                    message: "Item not found."
-                });
-            }
-
-            const categoryExists = await Category.findById(category);
-
-            if (!categoryExists) {
-                removeUploadedFiles(newFiles);
-                return res.status(400).json({
-                    success: false,
-                    message: "Selected category does not exist."
-                });
-            }
-
-            // Images being kept, images being removed, and images being added
-            const keptImages = item.images.filter(
-                (img) => !removeImages.includes(img.publicId)
-            );
-            const removedImages = item.images.filter((img) =>
-                removeImages.includes(img.publicId)
-            );
-            const addedImages = newFiles.map((file) => ({
-                url: `/uploads/items/${file.filename}`,
-                publicId: file.filename
-            }));
-
-            const finalImages = [...keptImages, ...addedImages];
-
-            if (finalImages.length < 1 || finalImages.length > 4) {
-                removeUploadedFiles(newFiles);
-                return res.status(400).json({
-                    success: false,
-                    message: "An item must have between 1 and 4 images."
-                });
-            }
-
-            item.name = name;
-            item.category = category;
-            item.brand = brand || "";
-            item.description = description;
-            item.images = finalImages;
-            item.updatedBy = req.admin?._id || req.admin?.id;
-
-            await item.save();
-
-            // Only delete old files after the database update succeeded
-            deleteStoredImages(removedImages.map((img) => img.publicId));
-
-            return res.json({
-                success: true,
-                message: "Item updated successfully!",
-                item
-            });
-
-        } catch (error) {
-            console.error("Update item error:", error);
-
-            removeUploadedFiles(newFiles);
-
-            if (error.name === "ValidationError") {
-                return res.status(400).json({
-                    success: false,
-                    message: error.message
-                });
-            }
-
-            if (error.name === "CastError") {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid item or category."
-                });
-            }
-
-            return res.status(500).json({
+        if (!name || !category || !description) {
+            return res.status(400).json({
                 success: false,
-                message: "Unable to update item. Please try again."
+                message: "Please fill in all required fields."
             });
         }
-    },
+
+        const item = await Item.findById(req.params.id);
+
+        if (!item) {
+            return res.status(404).json({ success: false, message: "Item not found." });
+        }
+
+        const categoryExists = await Category.findOne({ _id: category, type: "product" });
+
+        if (!categoryExists) {
+            return res.status(400).json({
+                success: false,
+                message: "Selected category does not exist."
+            });
+        }
+
+        const keptImages = item.images.filter((img) => !removeImages.includes(img.publicId));
+        const removedImages = item.images.filter((img) => removeImages.includes(img.publicId));
+
+        // Check the total before uploading anything
+        if (keptImages.length + newFiles.length < 1 || keptImages.length + newFiles.length > 4) {
+            return res.status(400).json({
+                success: false,
+                message: "An item must have between 1 and 4 images."
+            });
+        }
+
+        addedImages = await uploadToCloud(newFiles);
+
+        item.name = name;
+        item.category = category;
+        item.brand = brand || "";
+        item.description = description;
+        item.images = [...keptImages, ...addedImages];
+        item.updatedBy = req.admin?._id || req.admin?.id;
+
+        await item.save();
+
+        // Delete old images only after the database update succeeded
+        await deleteFromCloud(removedImages.map((img) => img.publicId));
+
+        return res.json({
+            success: true,
+            message: "Item updated successfully!",
+            item
+        });
+
+    } catch (error) {
+        console.error("Update item error:", error);
+
+        if (addedImages.length) {
+            await deleteFromCloud(addedImages.map((img) => img.publicId));
+        }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({ success: false, message: error.message });
+        }
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ success: false, message: "Invalid item or category." });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update item. Please try again."
+        });
+    }
+},
 
 
     get_whatsapp: async (req, res) => {
