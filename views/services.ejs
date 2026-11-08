@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <%- include('./snippets/head.ejs') %>
+
+</head>
+
+<body class="">
+
+    <%- include('./snippets/headers_navbar.ejs') %>
+
+        <main>
+            <section class="page-hero">
+                <div class="container">
+                    <h1>Our Services</h1>
+                    <p>Comprehensive technology solutions for homes, businesses, and enterprises across Nigeria.</p>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="container">
+
+                    <% if (services && services.length> 0) { %>
+
+                        <% services.forEach(service=> {
+                            const lines = (service.description || "")
+                            .split(/\r?\n/)
+                            .map(line => line.trim())
+                            .filter(Boolean);
+                            const intro = lines[0] || "";
+                            const points = lines.slice(1);
+                            %>
+
+                            <div class="service-block" id="<%= service.slug %>">
+                                <div class="service-block-icon">
+                                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z" />
+                                    </svg>
+                                </div>
+
+                                <div class="service-block-content">
+                                    <h2>
+                                        <%= service.name %>
+                                    </h2>
+
+                                    <% if (intro) { %>
+                                        <p>
+                                            <%= intro %>
+                                        </p>
+                                        <% } %>
+
+                                            <% if (points.length> 0) { %>
+                                                <ul>
+                                                    <% points.forEach(point=> { %>
+                                                        <li>
+                                                            <%= point %>
+                                                        </li>
+                                                        <% }) %>
+                                                </ul>
+                                                <% } %>
+
+                                                    <% if (whatsappNumber) { %>
+  <a href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hello, I would like to enquire about: ' + service.name) %>"
+     target="_blank" rel="noopener noreferrer"
+     class="btn btn-primary">Request This Service</a>
+<% } else { %>
+  <a href="/#contact" class="btn btn-primary">Request This Service</a>
+<% } %>
+                                </div>
+                            </div>
+
+                            <% }) %>
+
+                                <% } else { %>
+                                    <p style="text-align:center; padding:40px 0;">
+                                        Our services will be listed here soon.
+                                    </p>
+                                    <% } %>
+
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <%- include('./snippets/footer.ejs') %>
+        </footer>
+
+        <!-- <script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script> -->
+        <script src="assets/js/mainf46b.js"></script>
+</body>
+
+</html>

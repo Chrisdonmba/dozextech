@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dozextech</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    .login-message {
+      padding: 12px 15px;
+      margin-bottom: 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .login-message.success {
+      display: block;
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+    }
+
+    .login-message.error {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+    }
+
+    .field .err {
+      display: none;
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .field.has-error .err {
+      display: block;
+    }
+
+    .field.has-error input {
+      border-color: #dc2626;
+    }
+
+    #loginBtn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .pw-wrap {
+      position: relative;
+    }
+
+    .pw-wrap input {
+      width: 100%;
+      padding-right: 65px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 2;
+    }
+  </style>
+</head>
+
+<body class="login-body">
+  <div class="login">
+    <section class="login-brand">
+      <div class="logo"><i></i><span>Dozextech</span></div>
+      <div class="login-pitch">
+        <h2>Run your catalogue, stock and services in one place.</h2>
+        <ul>
+          <li>Retail, wholesale and contract supplies</li>
+          <li>Networking, security systems and installations</li>
+          <li>Hardware maintenance and service categories</li>
+        </ul>
+      </div>
+      <small class="login-copy">&copy; 2026 Dozextech &amp; Telecommunications</small>
+    </section>
+
+    <section class="login-panel">
+      <form class="login-card" id="lf" novalidate>
+        <h1>Welcome back</h1>
+        <p class="login-sub">Sign in to the admin dashboard</p>
+
+        <!-- Success and error messages -->
+        <div id="loginMessage" class="login-message" role="alert" aria-live="polite" hidden></div>
+
+        <div class="field" data-f>
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="username" placeholder="admin@Dozextech.com" required>
+          <div class="err" id="eerr">Enter a valid email address.</div>
+        </div>
+
+        <div class="field" data-f>
+          <div class="row">
+            <label for="pw">Password</label>
+          </div>
+
+          <div class="pw-wrap">
+            <input id="pw" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+
+            <button type="button" class="pw-toggle" id="pwt">
+              Show
+            </button>
+          </div>
+
+          <div class="err" id="perr">Enter your password.</div>
+        </div>
+
+        <label class="remember">
+          <input type="checkbox" id="rem" checked>
+          Keep me signed in on this device
+        </label>
+
+        <button class="btn p block" type="submit" id="loginBtn">
+          Sign in
+        </button>
+      </form>
+      <button class="icon-btn login-theme" id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+        </svg></button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/js/login.js"></script>
+  <script src="/formHandler/login.js"></script>
+</body>
+
+</html>

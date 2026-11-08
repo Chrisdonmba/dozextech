@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <%- include('../snippets/heads.ejs') %>
+</head>
+
+<body>
+
+  <!-- headers from ejs -->
+  <%- include('../snippets/header.ejs') %>
+
+    <aside class="side">
+      <%- include('../snippets/asidebar.ejs') %>
+    </aside>
+
+
+    <div class="scrim" id="scrim"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <main>
+      <div class="ph">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Inventory overview for retail, wholesale and contract supply</p>
+        </div>
+        <a class="btn p" href="/admin/add-item"><svg viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </svg>Add item</a>
+
+          <a class="btn p" href="/admin/whatsapp"><svg viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </svg>Add WhatsApp Number</a>
+      </div>
+      <div class="grid stats">
+
+        <div class="card stat">
+          <div class="ic"><svg viewBox="0 0 24 24">
+              <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+              <path d="m3 8 9 5 9-5" />
+            </svg></div>
+          <div><b>6</b><span>Products and services</span></div>
+        </div>
+
+        <!-- <div class="card stat">
+          <div class="ic"><svg viewBox="0 0 24 24">
+              <path d="M12 9v4M12 17h.01" />
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            </svg></div>
+          <div><b>2</b><span>Low or out of stock</span></div>
+        </div> -->
+
+        <div class="card stat">
+          <div class="ic"><svg viewBox="0 0 24 24">
+              <path d="M3 7h7v7H3zM14 7h7v7h-7z" />
+            </svg></div>
+          <div><b>17</b><span>Categories</span></div>
+        </div>
+        <div class="card stat">
+          <div class="ic"><svg viewBox="0 0 24 24">
+              <path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" />
+            </svg></div>
+          <div><b>₦10,788,000</b><span>Stock value</span></div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Units in stock by category</h2>
+          <div class="bars">
+            <div class="bar"><span>Cables &amp; Connectors</span>
+              <div><i style="width:100%"></i></div><b>640</b>
+            </div>
+            <div class="bar"><span>Access Points</span>
+              <div><i style="width:10%"></i></div><b>42</b>
+            </div>
+            <div class="bar"><span>Routers</span>
+              <div><i style="width:5%"></i></div><b>18</b>
+            </div>
+            <div class="bar"><span>Analog Cameras</span>
+              <div><i style="width:3%"></i></div><b>7</b>
+            </div>
+            <div class="bar"><span>Switches</span>
+              <div><i style="width:0%"></i></div><b>0</b>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Needs restocking</h2>
+          <ul class="list">
+            <li>
+              <div>Hikvision 2MP Analog Bullet<small>CM-HK-2B · 7 left</small></div><span class="tag low">Low
+                stock</span>
+            </li>
+            <li>
+              <div>TP-Link 24-Port Gigabit Switch<small>SW-TP-24 · 0 left</small></div><span class="tag out">Out of
+                stock</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+</body>
+
+</html>

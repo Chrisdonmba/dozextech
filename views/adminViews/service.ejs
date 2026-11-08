@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <%- include('../snippets/heads.ejs') %>
+
+    <style>
+      .category-message {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .category-message.success {
+        display: block;
+        color: #166534;
+        background: #dcfce7;
+        border: 1px solid #86efac;
+      }
+
+      .category-message.error {
+        display: block;
+        color: #991b1b;
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+      }
+
+      .field .err {
+        display: none;
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+
+      .field.has-error .err {
+        display: block;
+      }
+
+      .field.has-error input {
+        border-color: #dc2626;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    </style>
+
+</head>
+
+<body>
+
+  <!-- headers from ejs -->
+  <%- include('../snippets/header.ejs') %>
+
+
+    <aside class="side">
+      <%- include('../snippets/asidebar.ejs') %>
+        <style>
+          .service-message {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            margin: 0 0 16px;
+            border: 1px solid;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.45;
+            animation: smIn .25s ease;
+          }
+
+          .service-message.show {
+            display: flex;
+          }
+
+          .service-message .sm-icon {
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+          }
+
+          .service-message.success {
+            background: #ecfdf3;
+            border-color: #a6e9c0;
+            color: #067647;
+          }
+
+          .service-message.success .sm-icon {
+            background: #12b76a;
+          }
+
+          .service-message.error {
+            background: #fef3f2;
+            border-color: #fecdca;
+            color: #b42318;
+          }
+
+          .service-message.error .sm-icon {
+            background: #f04438;
+          }
+
+          @keyframes smIn {
+            from {
+              opacity: 0;
+              transform: translateY(-6px);
+            }
+
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+
+          /* Field-level errors (skip if your CSS already shows these) */
+          [data-f] .err {
+            display: none;
+            color: #b42318;
+            font-size: 13px;
+            margin-top: 4px;
+          }
+
+          [data-f].invalid .err {
+            display: block;
+          }
+
+          [data-f].invalid input,
+          [data-f].invalid textarea {
+            border-color: #f04438;
+          }
+        </style>
+
+    </aside>
+
+
+    <div class="scrim" id="scrim"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <main>
+      <div class="ph">
+        <div>
+          <h1>Services</h1>
+          <p>Manage your service offerings</p>
+        </div>
+      </div>
+      <div class="grid split">
+
+        <form class="card" id="addServiceForm" novalidate>
+          <h2>Add service</h2>
+
+          <div id="addServiceMessage" class="service-message" role="alert" aria-live="polite"></div>
+          
+          <div class="f" style="grid-template-columns:1fr">
+
+            <div class="field" data-f>
+              <label for="sn">Service name</label>
+              <input id="sn" type="text" required maxlength="30" placeholder="e.g. Network Installation">
+              <div class="err"></div>
+            </div>
+
+            <div>
+              <label for="st">Type</label>
+              <select id="st" disabled>
+                <option value="Service">Service</option>
+              </select>
+            </div>
+
+            <div data-f>
+              <label for="sd">Description <small>optional</small></label>
+              <textarea id="sd" maxlength="700" style="height:90px"
+                placeholder="What does this service include?"></textarea>
+              <div class="err"></div>
+            </div>
+
+          </div>
+
+          <div class="actions">
+            <button class="btn p" type="submit" id="addServiceBtn">Add service</button>
+          </div>
+        </form>
+
+        <div class="card" style="padding:0">
+          <div class="wrap">
+            <table id="stb">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <% if (services && services.length> 0) { %>
+                  <% services.forEach(service=> { %>
+                    <tr data-id="<%= service._id %>">
+                      <td class="n">
+                        <b>
+                          <%= service.name %>
+                        </b>
+                        <small>
+                          <%= service.description || "" %>
+                        </small>
+                      </td>
+
+                      <td><span class="tag">
+                          <%= service.type %>
+                        </span></td>
+
+                      <td>
+                        <div class="act">
+                          <a href="/admin/edit-service/<%= service._id %>" class="icon-btn ic-edit"
+                            aria-label="Edit <%= service.name %>"></a>
+
+                          <button type="button" class="icon-btn d ic-del" data-delete="<%= service._id %>"
+                            data-name="<%= service.name %>" aria-label="Delete <%= service.name %>"
+                            title="Delete service"></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <% }) %>
+                      <% } else { %>
+                        <tr id="noServicesRow">
+                          <td colspan="3" style="text-align:center;">No services found.</td>
+                        </tr>
+                        <% } %>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/formHandler/service.js"></script>
+</body>
+
+</html>

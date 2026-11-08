@@ -1,34 +1,66 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/user');
-
+const jwt = require("jsonwebtoken");
+const User = require("../model/user");
 
 const checkAdmin = async (req, res, next) => {
-    const token = req.cookies.jwt;
 
-    if (!token || token === undefined) {
-        return res.redirect('/auth/login');
+    const token = req.cookies?.jwt;
+
+    if (!token) {
+        return res.redirect("/");
     }
 
     try {
-        const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
 
-        const user = await User.findOne({ _id: decodedToken.id, role: 'admin' });
+        const decodedToken = jwt.verify(
+            token,
+            process.env.JWT_SECRET,
+            {
+                issuer: "admin-dashboard",
+                audience: "admin-users"
+            }
+        );
 
-        if (!user) {
-            return res.redirect('/auth/login');
+        const user = await User.findOne({
+            _id: decodedToken.id,
+            role: { $in: ["admin", "superadmin"] },
+            isActive: true
+        });
+
+        // Verify account and role
+        if (!user || user.role !== decodedToken.role) {
+
+            res.clearCookie("jwt", {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                path: "/"
+            });
+
+            return res.redirect("/");
         }
 
-        req.admin = decodedToken.id;
-        res.locals._admin = user; // Set admin in res.locals
-        res.locals._user = null; //  _user is null
-        next();
+        // Store authenticated admin
+        req.admin = user._id;
+        req.adminUser = user;
+
+        res.locals._admin = user;
+        res.locals._user = null;
+
+        return next();
+
     } catch (error) {
-        if (error.message === 'jwt expired') { 
-            return res.redirect('/auth/login');
-        }
-        return res.redirect('/auth/login');
+
+        console.error("Admin authentication error:", error.message);
+
+        res.clearCookie("jwt", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.redirect("/");
     }
-};  
+};
 
-
-module.exports = { checkAdmin }
+module.exports = { checkAdmin };

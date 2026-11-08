@@ -1,1391 +1,266 @@
 <!DOCTYPE html>
-
-<html class="dark" lang="en">
+<html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta content="web_standard" name="shell-type" />
-    <title>Dozextech- Procurement &amp; Hardware Portal</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <style>
-        @layer base {
 
-            html,
-            body {
-                margin: 0;
-                padding: 0;
-            }
+    <%- include('./snippets/head.ejs') %>
 
-            body {
-                overscroll-behavior: none;
-            }
-
-            main> :first-child {
-                margin-top: 0 !important;
-            }
-
-            main> :last-child {
-                margin-bottom: 0 !important;
-            }
-        }
-
-        ::-webkit-scrollbar {
-            display: none;
-        }
-    </style>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "tertiary-container": "#00b17b",
-                        "surface-container-high": "#262a35",
-                        "on-secondary-container": "#cdd7ff",
-                        "on-error": "#690005",
-                        "on-primary-container": "#003751",
-                        "on-tertiary-container": "#003b26",
-                        "outline-variant": "#3e4850",
-                        "surface-dim": "#0f131d",
-                        "inverse-on-surface": "#2c303b",
-                        "on-primary": "#00344d",
-                        "surface-container-low": "#171b26",
-                        "on-error-container": "#ffdad6",
-                        "primary-fixed": "#c9e6ff",
-                        "surface-tint": "#89ceff",
-                        "on-secondary-fixed": "#00174b",
-                        "on-secondary": "#002a78",
-                        "on-surface-variant": "#bec8d2",
-                        "surface-container": "#1c1f2a",
-                        "background": "#0f131d",
-                        "secondary-fixed": "#dbe1ff",
-                        "outline": "#88929b",
-                        "tertiary-fixed": "#6ffbbe",
-                        "tertiary-fixed-dim": "#4edea3",
-                        "secondary-container": "#0053db",
-                        "on-surface": "#dfe2f1",
-                        "on-tertiary": "#003824",
-                        "surface-container-lowest": "#0a0e18",
-                        "on-tertiary-fixed-variant": "#005236",
-                        "surface": "#0f131d",
-                        "inverse-primary": "#006591",
-                        "secondary": "#b4c5ff",
-                        "surface-container-highest": "#313540",
-                        "on-background": "#dfe2f1",
-                        "secondary-fixed-dim": "#b4c5ff",
-                        "inverse-surface": "#dfe2f1",
-                        "primary-fixed-dim": "#89ceff",
-                        "on-primary-fixed": "#001e2f",
-                        "tertiary": "#4edea3",
-                        "surface-bright": "#353944",
-                        "on-tertiary-fixed": "#002113",
-                        "error": "#ffb4ab",
-                        "primary": "#89ceff",
-                        "surface-variant": "#313540",
-                        "on-secondary-fixed-variant": "#003ea8",
-                        "primary-container": "#0ea5e9",
-                        "on-primary-fixed-variant": "#004c6e",
-                        "error-container": "#93000a"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "spacing": {
-                        "space-xl": "2.5rem",
-                        "space-md": "1rem",
-                        "gutter": "1.5rem",
-                        "gutter-mobile": "1rem",
-                        "margin-mobile": "1rem",
-                        "space-lg": "1.5rem",
-                        "margin": "2rem",
-                        "space-xs": "0.25rem",
-                        "space-sm": "0.5rem"
-                    },
-                    "fontFamily": {
-                        "headline-lg-mobile": [
-                            "Inter"
-                        ],
-                        "headline-xl-mobile": [
-                            "Inter"
-                        ],
-                        "spec-code-sm": [
-                            "JetBrains Mono"
-                        ],
-                        "body-md": [
-                            "Inter"
-                        ],
-                        "spec-code": [
-                            "JetBrains Mono"
-                        ],
-                        "headline-lg": [
-                            "Inter"
-                        ],
-                        "body-sm": [
-                            "Inter"
-                        ],
-                        "headline-sm": [
-                            "Inter"
-                        ],
-                        "body-lg": [
-                            "Inter"
-                        ],
-                        "headline-xl": [
-                            "Inter"
-                        ],
-                        "label-caps": [
-                            "JetBrains Mono"
-                        ],
-                        "headline-md": [
-                            "Inter"
-                        ]
-                    },
-                    "fontSize": {
-                        "headline-lg-mobile": [
-                            "1.625rem",
-                            {
-                                "lineHeight": "2.125rem",
-                                "letterSpacing": "-0.015em",
-                                "fontWeight": "600"
-                            }
-                        ],
-                        "headline-xl-mobile": [
-                            "2rem",
-                            {
-                                "lineHeight": "2.5rem",
-                                "letterSpacing": "-0.02em",
-                                "fontWeight": "700"
-                            }
-                        ],
-                        "spec-code-sm": [
-                            "0.6875rem",
-                            {
-                                "lineHeight": "1rem",
-                                "letterSpacing": "0.02em",
-                                "fontWeight": "500"
-                            }
-                        ],
-                        "body-md": [
-                            "0.9375rem",
-                            {
-                                "lineHeight": "1.5rem",
-                                "letterSpacing": "0em",
-                                "fontWeight": "400"
-                            }
-                        ],
-                        "spec-code": [
-                            "0.8125rem",
-                            {
-                                "lineHeight": "1.25rem",
-                                "letterSpacing": "-0.01em",
-                                "fontWeight": "500"
-                            }
-                        ],
-                        "headline-lg": [
-                            "2.25rem",
-                            {
-                                "lineHeight": "2.75rem",
-                                "letterSpacing": "-0.02em",
-                                "fontWeight": "600"
-                            }
-                        ],
-                        "body-sm": [
-                            "0.8125rem",
-                            {
-                                "lineHeight": "1.25rem",
-                                "letterSpacing": "0em",
-                                "fontWeight": "400"
-                            }
-                        ],
-                        "headline-sm": [
-                            "1.25rem",
-                            {
-                                "lineHeight": "1.75rem",
-                                "letterSpacing": "-0.01em",
-                                "fontWeight": "600"
-                            }
-                        ],
-                        "body-lg": [
-                            "1.125rem",
-                            {
-                                "lineHeight": "1.75rem",
-                                "letterSpacing": "-0.005em",
-                                "fontWeight": "400"
-                            }
-                        ],
-                        "headline-xl": [
-                            "3rem",
-                            {
-                                "lineHeight": "3.5rem",
-                                "letterSpacing": "-0.03em",
-                                "fontWeight": "700"
-                            }
-                        ],
-                        "label-caps": [
-                            "0.6875rem",
-                            {
-                                "lineHeight": "1rem",
-                                "letterSpacing": "0.06em",
-                                "fontWeight": "600"
-                            }
-                        ],
-                        "headline-md": [
-                            "1.5rem",
-                            {
-                                "lineHeight": "2rem",
-                                "letterSpacing": "-0.015em",
-                                "fontWeight": "600"
-                            }
-                        ]
-                    }
-                },
-            },
-        }</script>
 </head>
 
-<body class="bg-background font-body-md text-body-md text-on-surface antialiased min-h-screen">
-    <header class="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md">
-        <div
-            class="w-full bg-surface-container-lowest px-gutter py-space-xs text-on-surface-variant font-label-caps text-label-caps uppercase">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-space-sm">
-                <div class="flex items-center gap-space-md flex-wrap"><span class="flex items-center gap-space-xs"><span
-                            class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span
-                            class="text-tertiary">Global Logistics Status:</span> 99.98% On-Time</span><span
-                        class="hidden sm:inline text-outline-variant">|</span><span
-                        class="hidden sm:flex items-center gap-space-xs"><span class="text-on-surface-variant">Defense
-                            Contract CAGE:</span> 7K8M2</span><span
-                        class="hidden md:inline text-outline-variant">|</span><span
-                        class="hidden md:flex items-center gap-space-xs"><span class="text-on-surface-variant">Tier-3
-                            SLA NOC Hotline:</span> <a class="text-primary hover:text-on-surface transition-colors"
-                            href="tel:18005556387">+1 (800) 555-NETS</a></span></div>
-                <div class="flex items-center gap-space-md"><span
-                        class="hidden lg:flex items-center gap-space-xs text-on-surface-variant font-spec-code-sm text-spec-code-sm">SYS_VER:
-                        4.8.2-PROD</span><span
-                        class="text-tertiary font-spec-code-sm text-spec-code-sm flex items-center gap-space-xs"><span
-                            class="material-symbols-outlined text-[13px]">verified</span>SECURE PROCUREMENT
-                        ACTIVE</span></div>
-            </div>
-        </div>
-        <div class="h-20 w-full bg-surface-container-low px-gutter">
-            <div class="max-w-7xl mx-auto h-full flex items-center justify-between gap-space-md">
-                <div class="flex items-center gap-space-md shrink-0"><a class="flex items-center gap-space-sm"
-                        data-path="home-and-equipment-hub" href="#"><img alt="DozextechProfile"
-                            class="w-8 h-8 rounded-full object-cover"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLUZ1T63i72bCidYZfJ-3DHljGwth8F8jjsAq41RKqwpfPHg5L5uP_DFwz-RIsAHg862LRTO3iQ7RPmF6zP0RHNAH1ajv6BSvi-TiOpB8tCeCh5UoVG3mO_6KSbt9cZOTRmtHql_AEuwDi23878OkkUaK6ezD3OA9-EqIzmM4EVT1GEq-6ZtqRX_0Ve-WgG0qw7NKVxeqmtW_p5p0FoguxcFwIuFVKw94WzpMlekBtNUq5t0_g4P7N" />
-                        <div class="flex flex-col"><span
-                                class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-none font-bold">NexGrid</span><span
-                                class="font-label-caps text-label-caps tracking-widest text-primary leading-tight uppercase font-semibold">Networks</span>
+<body class="">
+
+    <%- include('./snippets/headers_navbar.ejs') %>
+
+        <main>
+
+            <!-- HOME HERO CAROUSEL -->
+            <section class="home-carousel" id="homeCarousel">
+                <div class="home-slide active"
+                    style="background-color:#0A0F1E;background-image:linear-gradient(rgba(10,15,30,.72),rgba(10,15,30,.72)),url('assets/images/slid.jpg');background-size:cover;background-position:center">
+                    <div class="container">
+                        <div class="home-slide-content">
+                            <h1>Your Trusted<span class="text-accent"> Partner in Networking </span> Solutions</h1>
+                            <p>We deliver reliable networking services, modern technology solutions, and seamless
+                                connectivity designed to help individuals and businesses connect, grow, and succeed.</p>
+                            <div class="hero-actions">
+                                <a href="/all" class="btn btn-primary btn-lg">Visit Our Store</a>
+                                <a href="/#" class="btn btn-outline btn-lg">Our Services</a>
+                            </div>
                         </div>
-                    </a></div>
-                <div class="hidden xl:flex flex-1 max-w-md mx-space-md">
-                    <div class="relative w-full"><span
-                            class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input
-                            class="w-full bg-surface-container-lowest text-on-surface font-spec-code text-spec-code pl-10 pr-space-md py-space-xs rounded-lg placeholder-outline focus:outline-none focus:ring-1 focus:ring-primary"
-                            placeholder="Search SKUs, 36-port, router, CCTV, optical bands..." type="search" /></div>
+                    </div>
                 </div>
-                <nav class="hidden lg:flex items-center gap-space-xs"
-                    data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a
-                        class="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                        data-path="home-and-equipment-hub" href="#">Home &amp; Equipment Hub</a><a
-                        class="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                        data-path="catalog-and-15-item-matrix" href="#">Catalog &amp; 15-Item Matrix</a><a
-                        class="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                        data-path="product-details-36-port-switch" href="#">Product Details: 36-Port Switch</a><a
-                        class="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                        data-path="request-quote-rfq-bom" href="#">Request Quote (RFQ) / BOM</a></nav>
-                <div class="flex items-center gap-space-sm shrink-0"><a
-                        class="relative p-space-xs bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg transition-colors flex items-center justify-center"
-                        data-path="request-quote-rfq-bom" href="#" title="View Active BOM Items"><span
-                            class="material-symbols-outlined text-[20px]">inventory_2</span><span
-                            class="absolute -top-1 -right-1 bg-primary text-on-primary font-spec-code-sm text-spec-code-sm font-semibold rounded-full w-4 h-4 flex items-center justify-center">3</span></a><a
-                        class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-space-xs bg-primary-container text-on-primary-container hover:bg-primary transition-colors font-body-sm text-body-sm font-semibold rounded-lg"
-                        data-path="request-quote-rfq-bom" href="#"><span
-                            class="material-symbols-outlined text-[18px]">assignment_turned_in</span>Request Enterprise
-                        Quote</a><button aria-label="Toggle Mobile Navigation Menu"
-                        class="lg:hidden p-space-xs bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg transition-colors flex items-center justify-center"
-                        id="mobile-drawer-btn" type="button"><span
-                            class="material-symbols-outlined text-[24px]">menu</span></button></div>
-            </div>
-        </div>
-    </header>
-    <div class="fixed inset-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md hidden transition-all flex flex-col pt-32 px-gutter pb-gutter lg:hidden"
-        id="mobile-drawer">
-        <div class="flex flex-col gap-space-md">
-            <div class="relative w-full mb-space-sm"><span
-                    class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input
-                    class="w-full bg-surface-container text-on-surface font-spec-code text-spec-code pl-10 pr-space-md py-space-sm rounded-lg placeholder-outline focus:outline-none focus:ring-1 focus:ring-primary"
-                    placeholder="Search SKUs, 36-port, router, optical bands..." type="search" /></div>
-            <nav class="flex flex-col gap-space-xs"
-                data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a
-                    class="px-space-md py-space-sm font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                    data-path="home-and-equipment-hub" href="#">Home &amp; Equipment Hub</a><a
-                    class="px-space-md py-space-sm font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                    data-path="catalog-and-15-item-matrix" href="#">Catalog &amp; 15-Item Matrix</a><a
-                    class="px-space-md py-space-sm font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                    data-path="product-details-36-port-switch" href="#">Product Details: 36-Port Switch</a><a
-                    class="px-space-md py-space-sm font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors rounded-lg"
-                    data-path="request-quote-rfq-bom" href="#">Request Quote (RFQ) / BOM</a></nav>
-            <div class="pt-space-md flex flex-col gap-space-sm"><a
-                    class="w-full flex items-center justify-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-container font-body-sm text-body-sm font-semibold rounded-lg"
-                    data-path="request-quote-rfq-bom" href="#"><span
-                        class="material-symbols-outlined text-[18px]">assignment_turned_in</span>Request Enterprise
-                    Quote</a>
-                <div
-                    class="p-space-sm bg-surface-container rounded-lg text-on-surface-variant font-label-caps text-label-caps uppercase flex flex-col gap-space-xs">
-                    <div class="flex justify-between"><span>CAGE Code</span><span
-                            class="font-spec-code-sm text-on-surface">7K8M2</span></div>
-                    <div class="flex justify-between"><span>NOC Hotline</span><span
-                            class="font-spec-code-sm text-primary">+1 (800) 555-NETS</span></div>
+                <div class="home-slide"
+                    style="background-color:#0D1B2A;background-image:linear-gradient(rgba(10,15,30,.72),rgba(10,15,30,.72)),url('assets/images/silde2.jpg');background-size:cover;background-position:center">
+                    <div class="container">
+                        <div class="home-slide-content">
+                            <h1>Powering <span class="text-accent">Businesses </span> Connecting the Future</h1>
+                            <p>From advanced network installations to enterprise technology solutions, we help
+                                businesses
+                                build stronger connections,
+                                improve efficiency, and achieve sustainable growth.</p>
+                            <div class="hero-actions">
+                                <a href="/all" class="btn btn-primary btn-lg">Shop Now</a>
+                                <a href="/#" class="btn btn-outline btn-lg">Our Services</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+
+                <button class="hcar-btn hcar-prev" id="homePrev" aria-label="Previous slide">&#8249;</button>
+                <button class="hcar-btn hcar-next" id="homeNext" aria-label="Next slide">&#8250;</button>
+                <div class="hcar-dots">
+                    <button class="hcar-dot active" aria-label="Slide 1"></button>
+                    <button class="hcar-dot " aria-label="Slide 2"></button>
+                </div>
+            </section>
+
+
+
+            <!-- SERVICES OVERVIEW -->
+            <section class="section services-overview">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-label">What We Do</span>
+                        <h2>Complete Technology Solutions</h2>
+                        <!-- <p>Everything your business needs, under one roof.</p> -->
+                    </div>
+                    <div class="services-grid">
+
+  <%
+    // Your original four icons, reused in rotation
+    const serviceIcons = [
+      '<path d="M1 6l11 7 11-7M1 6v12l11 7 11-7V6" />',
+      '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />',
+      '<circle cx="12" cy="12" r="2" /><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 19.07a10 10 0 010-14.14" />',
+      '<path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />'
+    ];
+  %>
+
+  <% (services || []).forEach((service, index) => {
+       const intro = (service.description || "")
+         .split(/\r?\n/)
+         .map(line => line.trim())
+         .filter(Boolean)[0] || "";
+  %>
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="32" height="32" fill="none" stroke="currentColor"
+              stroke-width="1.5" viewBox="0 0 24 24"><%- serviceIcons[index % serviceIcons.length] %></svg></div>
+      <h3><%= service.name %></h3>
+      <p><%= intro %></p>
+      <a href="/services#<%= service.slug %>" class="link-arrow">Learn more →</a>
     </div>
-    <main class="w-full pt-20 bg-background max-w-7xl mx-auto px-gutter">
-        <div class="flex flex-col w-full">
-            <!-- Visual Telemetry & Announcement Strip -->
-            <div
-                class="w-full mb-space-lg flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg shadow-sm">
-                <div class="flex items-center gap-space-md flex-wrap">
-                    <span
-                        class="inline-flex items-center gap-space-xs font-label-caps text-label-caps uppercase bg-surface-container-high px-space-xs py-0.5 rounded text-tertiary">
-                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>
-                        DEFENSE LOGISTICS FEED
-                    </span>
-                    <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">NATO CAGE: <strong
-                            class="text-on-surface">7K8M2</strong></span>
-                    <span class="hidden md:inline font-spec-code-sm text-spec-code-sm text-on-surface-variant">DUNS:
-                        <strong class="text-on-surface">08-941-2291</strong></span>
-                    <span class="hidden lg:inline font-spec-code-sm text-spec-code-sm text-tertiary">NDAA 889 SEC. 2
-                        COMPLIANCE VERIFIED</span>
-                </div>
-                <div class="flex items-center gap-space-sm font-spec-code-sm text-spec-code-sm text-primary">
-                    <span class="material-symbols-outlined text-[14px]">bolt</span>
-                    <span>READY INVENTORY RESERVE: 14,280 UNITS</span>
-                </div>
-            </div>
-            <!-- Hero Section: Dynamic 3-Slide Interactive Carousel -->
-            <section aria-label="Enterprise Infrastructure Showcase Carousel"
-                class="relative w-full rounded-xl overflow-hidden bg-surface-container-low border border-outline-variant/30 shadow-2xl mb-space-xl group/carousel"
-                id="hero-carousel">
-                <!-- Subtle industrial tech grid background & lighting accents -->
-                <div
-                    class="absolute inset-0 bg-[radial-gradient(#1c2234_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none">
-                </div>
-                <div
-                    class="absolute -right-32 -top-32 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none">
-                </div>
-                <div
-                    class="absolute -left-32 -bottom-32 w-96 h-96 rounded-full bg-tertiary/10 blur-3xl pointer-events-none">
-                </div>
-                <!-- Slides Viewport / Container -->
-                <div
-                    class="relative w-full min-h-[520px] sm:min-h-[480px] lg:min-h-[460px] flex items-center justify-center p-space-md sm:p-space-lg lg:p-space-xl">
-                    <!-- SLIDE 1 -->
-                    <div class="hero-slide w-full max-w-4xl mx-auto flex flex-col items-center text-center transition-all duration-700 opacity-100 scale-100 z-10"
-                        data-slide-index="0">
-                        <!-- Eyebrow Badge -->
-                        <div class="inline-flex items-center gap-space-xs mb-space-sm">
-                            <span
-                                class="font-label-caps text-label-caps uppercase text-primary tracking-widest bg-primary-container/20 border border-primary/30 px-space-sm py-1 rounded">
-                                CARRIER-GRADE CORE FABRIC // REV. 2025-Q2
-                            </span>
-                        </div>
-                        <!-- Headline -->
-                        <h1
-                            class="font-headline-lg sm:font-headline-xl text-headline-lg sm:text-headline-xl tracking-tight text-on-surface font-bold max-w-3xl leading-tight">
-                            High-Velocity Optical &amp; Hardened Switching Infrastructure
-                        </h1>
-                        <!-- Write-up -->
-                        <p
-                            class="font-body-md sm:font-body-lg text-body-md sm:text-body-lg text-on-surface-variant max-w-2xl mt-space-sm">
-                            Deterministic 800Gbps aggregation, FIPS 140-3 cryptographic perimeter surveillance, and
-                            fault-tolerant SAN fabric engineered for mission-critical enterprise environments.
-                        </p>
-                        <!-- Key Metrics Centered Chips -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm w-full max-w-2xl mt-space-md">
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Core
-                                    Uptime SLA</span>
-                                <span
-                                    class="font-headline-sm sm:font-headline-md font-bold text-tertiary mt-0.5">99.999%</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Deterministic
-                                    Pathing</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Switching
-                                    Fabric</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-on-surface mt-0.5">51.2
-                                    Tbps</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Zero-Jitter ASIC</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Global
-                                    Dispatch</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-primary mt-0.5">NBD
-                                    Priority</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">CONUS &amp; OCONUS</span>
-                            </div>
-                        </div>
-                        <!-- CTAs Centered -->
-                        <div class="flex flex-wrap items-center justify-center gap-space-sm mt-space-lg">
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-container font-body-md text-body-md font-semibold rounded-lg hover:bg-primary transition-all shadow-md"
-                                data-path="request-quote-rfq-bom" href="#">
-                                <span class="material-symbols-outlined text-[20px]">feed</span>
-                                Request Enterprise RFQ
-                            </a>
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-surface-container-high border border-outline-variant/40 text-on-surface font-body-md text-body-md font-medium rounded-lg hover:bg-surface-bright transition-all"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                <span class="material-symbols-outlined text-[20px]">grid_view</span>
-                                Explore Technical Matrix
-                            </a>
-                        </div>
-                    </div>
-                    <!-- SLIDE 2 -->
-                    <div class="hero-slide w-full max-w-4xl mx-auto flex flex-col items-center text-center transition-all duration-700 opacity-0 scale-95 pointer-events-none absolute inset-x-0 mx-auto z-0"
-                        data-slide-index="1">
-                        <!-- Eyebrow Badge -->
-                        <div class="inline-flex items-center gap-space-xs mb-space-sm">
-                            <span
-                                class="font-label-caps text-label-caps uppercase text-secondary tracking-widest bg-secondary-container/20 border border-secondary/30 px-space-sm py-1 rounded">
-                                ENTERPRISE ROUTING &amp; SECURITY // 100G LINE-RATE
-                            </span>
-                        </div>
-                        <!-- Headline -->
-                        <h1
-                            class="font-headline-lg sm:font-headline-xl text-headline-lg sm:text-headline-xl tracking-tight text-on-surface font-bold max-w-3xl leading-tight">
-                            Deterministic Multi-WAN Edge &amp; ASIC Encrypted Routing
-                        </h1>
-                        <!-- Write-up -->
-                        <p
-                            class="font-body-md sm:font-body-lg text-body-md sm:text-body-lg text-on-surface-variant max-w-2xl mt-space-sm">
-                            Zero-packet-loss core routing platforms with multi-homed BGP4+, line-rate IPsec wire
-                            encryption, and carrier-grade dual hot-swap resilience.
-                        </p>
-                        <!-- Key Metrics Centered Chips -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm w-full max-w-2xl mt-space-md">
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Routing
-                                    Throughput</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-primary mt-0.5">40M
-                                    PPS</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Line-Rate
-                                    Wireguard</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Uplink
-                                    Fabric</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-on-surface mt-0.5">100G
-                                    QSFP28</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Dual Dedicated
-                                    SFP28</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">ASIC
-                                    Cut-Through</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-tertiary mt-0.5">&lt;
-                                    480ns</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Zero Buffer Bloat</span>
-                            </div>
-                        </div>
-                        <!-- CTAs Centered -->
-                        <div class="flex flex-wrap items-center justify-center gap-space-sm mt-space-lg">
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-container font-body-md text-body-md font-semibold rounded-lg hover:bg-primary transition-all shadow-md"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                <span class="material-symbols-outlined text-[20px]">router</span>
-                                View Core Gateways
-                            </a>
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-surface-container-high border border-outline-variant/40 text-on-surface font-body-md text-body-md font-medium rounded-lg hover:bg-surface-bright transition-all"
-                                data-path="request-quote-rfq-bom" href="#">
-                                <span class="material-symbols-outlined text-[20px]">tune</span>
-                                Configure Bill of Materials
-                            </a>
-                        </div>
-                    </div>
-                    <!-- SLIDE 3 -->
-                    <div class="hero-slide w-full max-w-4xl mx-auto flex flex-col items-center text-center transition-all duration-700 opacity-0 scale-95 pointer-events-none absolute inset-x-0 mx-auto z-0"
-                        data-slide-index="2">
-                        <!-- Eyebrow Badge -->
-                        <div class="inline-flex items-center gap-space-xs mb-space-sm">
-                            <span
-                                class="font-label-caps text-label-caps uppercase text-tertiary tracking-widest bg-tertiary-container/20 border border-tertiary/30 px-space-sm py-1 rounded">
-                                AI OPTICS &amp; STORAGE SAN // TAA &amp; NDAA COMPLIANT
-                            </span>
-                        </div>
-                        <!-- Headline -->
-                        <h1
-                            class="font-headline-lg sm:font-headline-xl text-headline-lg sm:text-headline-xl tracking-tight text-on-surface font-bold max-w-3xl leading-tight">
-                            Perimeter AI Surveillance &amp; Hyper-Converged NVMe Fabrics
-                        </h1>
-                        <!-- Write-up -->
-                        <p
-                            class="font-body-md sm:font-body-lg text-body-md sm:text-body-lg text-on-surface-variant max-w-2xl mt-space-sm">
-                            Low-latency 12.5M IOPS NVMe-oF storage arrays combined with 4K 60FPS dual-spectrum neural
-                            optical cameras for defense, aerospace, and high-density computing.
-                        </p>
-                        <!-- Key Metrics Centered Chips -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm w-full max-w-2xl mt-space-md">
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Read
-                                    Profile</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-tertiary mt-0.5">12.5M
-                                    IOPS</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">RoCEv2 NVMe-oF</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">AI
-                                    Optical Sensor</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-primary mt-0.5">4K Sony
-                                    AI</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">Edge 26 TOPS NPU</span>
-                            </div>
-                            <div
-                                class="bg-surface-container/80 border border-outline-variant/40 p-space-sm rounded-lg flex flex-col items-center justify-center backdrop-blur-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant uppercase">Federal
-                                    Compliance</span>
-                                <span class="font-headline-sm sm:font-headline-md font-bold text-on-surface mt-0.5">NDAA
-                                    Sec. 889</span>
-                                <span class="font-spec-code-sm text-spec-code-sm text-outline">TAA &amp; FIPS
-                                    140-3</span>
-                            </div>
-                        </div>
-                        <!-- CTAs Centered -->
-                        <div class="flex flex-wrap items-center justify-center gap-space-sm mt-space-lg">
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-container font-body-md text-body-md font-semibold rounded-lg hover:bg-primary transition-all shadow-md"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                <span class="material-symbols-outlined text-[20px]">videocam</span>
-                                Inspect Surveillance &amp; SAN
-                            </a>
-                            <a class="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-surface-container-high border border-outline-variant/40 text-on-surface font-body-md text-body-md font-medium rounded-lg hover:bg-surface-bright transition-all"
-                                data-path="request-quote-rfq-bom" href="#">
-                                <span class="material-symbols-outlined text-[20px]">support_agent</span>
-                                Direct CCIE Engineering Review
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <!-- Navigation Arrows (Left & Right) -->
-                <button aria-label="Previous Slide"
-                    class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-surface-container-lowest/80 border border-outline-variant/40 text-on-surface hover:text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center z-20 shadow-lg backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    id="carousel-prev-btn" type="button">
-                    <span class="material-symbols-outlined text-[22px]">chevron_left</span>
-                </button>
-                <button aria-label="Next Slide"
-                    class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-surface-container-lowest/80 border border-outline-variant/40 text-on-surface hover:text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center z-20 shadow-lg backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    id="carousel-next-btn" type="button">
-                    <span class="material-symbols-outlined text-[22px]">chevron_right</span>
-                </button>
-                <!-- Indicator Pills / Dots at the Bottom -->
-                <div
-                    class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-surface-container-lowest/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-outline-variant/30">
-                    <button aria-label="Go to slide 1"
-                        class="carousel-dot h-2 w-7 rounded-full bg-primary transition-all duration-300 focus:outline-none"
-                        data-dot-index="0" type="button"></button>
-                    <button aria-label="Go to slide 2"
-                        class="carousel-dot h-2 w-2.5 rounded-full bg-outline-variant hover:bg-outline transition-all duration-300 focus:outline-none"
-                        data-dot-index="1" type="button"></button>
-                    <button aria-label="Go to slide 3"
-                        class="carousel-dot h-2 w-2.5 rounded-full bg-outline-variant hover:bg-outline transition-all duration-300 focus:outline-none"
-                        data-dot-index="2" type="button"></button>
-                </div>
-                <!-- Inline Carousel Telemetry Status Bottom Strip -->
-                <div
-                    class="relative w-full bg-surface-container-lowest/90 border-t border-outline-variant/20 px-space-md py-space-xs flex flex-wrap items-center justify-between text-on-surface-variant font-spec-code-sm text-spec-code-sm z-10">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                        <span id="carousel-active-label">MODULE: CORE FABRIC (SLIDE 1/3)</span>
-                    </div>
-                    <div class="flex items-center gap-space-md">
-                        <span>AUTO-ROTATION: 5.5s INTERVAL (HOVER TO PAUSE)</span>
-                        <span class="text-tertiary hidden sm:inline">CYCLE: SYNCED</span>
-                    </div>
+
+  <% }) %>
+
+</div>
                 </div>
             </section>
-            <!-- Interactive Quick Spec Filter Strip -->
-            <section class="w-full bg-surface-container p-space-md rounded-xl mb-space-xl shadow-md">
-                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md">
-                    <div class="flex items-center gap-space-sm shrink-0">
-                        <div class="p-space-xs bg-surface-container-high rounded-lg text-primary">
-                            <span class="material-symbols-outlined text-[24px]">tune</span>
+
+            <!-- TRUST STRIP -->
+            <section class="trust-strip">
+                <div class="container">
+                    <div class="trust-items">
+                        <div class="trust-item">
+                            <strong>15+</strong>
+                            <span>Years of experience</span>
                         </div>
-                        <div>
-                            <h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Architectural
-                                Rapid Filter</h2>
-                            <p class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Isolate hardware by
-                                form-factor, power load, and transport medium</p>
+                        <div class="trust-divider"></div>
+                        <div class="trust-item">
+                            <strong>700+</strong>
+                            <span>Clients served</span>
                         </div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-xs w-full lg:w-auto">
-                        <select
-                            class="bg-surface-container-lowest text-on-surface font-spec-code text-spec-code px-space-sm py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-                            id="spec-form-factor">
-                            <option value="all">Form Factor: All Racks</option>
-                            <option value="1u">1U High-Density Rack</option>
-                            <option value="2u">2U Dual-Fabric Chassis</option>
-                            <option value="4u">4U Modular Modular Blade</option>
-                            <option value="din">DIN-Rail Ruggedized</option>
-                        </select>
-                        <select
-                            class="bg-surface-container-lowest text-on-surface font-spec-code text-spec-code px-space-sm py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-                            id="spec-throughput">
-                            <option value="all">Throughput: Any</option>
-                            <option value="10g">10 Gbps - 40 Gbps</option>
-                            <option value="100g">100 Gbps - 400 Gbps</option>
-                            <option value="800g">800 Gbps Terabit Mesh</option>
-                        </select>
-                        <select
-                            class="bg-surface-container-lowest text-on-surface font-spec-code text-spec-code px-space-sm py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-                            id="spec-poe">
-                            <option value="all">Power Profile: All</option>
-                            <option value="poe-bt">PoE++ 802.3bt (90W/port)</option>
-                            <option value="dual-ac">Dual Redundant 110-240V AC</option>
-                            <option value="dc48">Telco -48V DC Redundant</option>
-                        </select>
-                        <button
-                            class="bg-primary text-on-primary font-spec-code text-spec-code px-space-md py-space-xs rounded-lg font-semibold hover:bg-primary-fixed transition-colors flex items-center justify-center gap-space-xs"
-                            id="spec-filter-apply" type="button">
-                            <span class="material-symbols-outlined text-[16px]">filter_alt</span>
-                            Query Matrix
-                        </button>
-                    </div>
-                </div>
-            </section>
-            <!-- Visual Category Matrix (6 Engineered Hardware Categories) -->
-            <section class="w-full mb-space-xl">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-space-lg gap-space-sm">
-                    <div>
-                        <span class="font-label-caps text-label-caps uppercase text-primary tracking-wider">Engineered
-                            Ecosystem</span>
-                        <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">6-Point
-                            Infrastructure Matrix</h2>
-                    </div>
-                    <p class="font-spec-code-sm text-spec-code-sm text-on-surface-variant max-w-md">
-                        Field-proven hardware blocks engineered to interoperate with zero vendor lock-in via OpenFlow
-                        and SONiC firmware compatibility.
-                    </p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
-                    <!-- 1. Routers & Gateways -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-primary bg-primary/10 px-space-xs py-0.5 rounded font-semibold">SEC-01
-                                    // ROUTING</span>
-                                <span
-                                    class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-[24px]">router</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">
-                                Routers &amp; Gateways</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                Multi-WAN carrier boundary routers with hardware BGP route reflection, WireGuard
-                                cryptographic offload, and multi-gigabit IPsec line-speed processing.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">40M
-                                    PPS Routing</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">Dual
-                                    SFP28 WAN</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-tertiary px-space-xs py-0.5 rounded">IPsec
-                                    10Gbps</span>
-                            </div>
+                        <div class="trust-divider"></div>
+                        <div class="trust-item">
+                            <strong>99.8%</strong>
+                            <span>Uptime guarantee</span>
                         </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>1-2 Weeks</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                Inspect Series <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
-                        </div>
-                    </div>
-                    <!-- 2. CCTV & AI Surveillance Aggregators -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-tertiary bg-tertiary/10 px-space-xs py-0.5 rounded font-semibold">SEC-02
-                                    // PERIMETER</span>
-                                <span
-                                    class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-[24px]">videocam</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">CCTV
-                                &amp; AI Surveillance</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                Defense-grade NDAA-compliant 4K PTZ optics with localized neural inference on edge
-                                chassis, high-power PoE++ budgets, and tamper telemetry.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">NDAA
-                                    Section 889</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">IK10
-                                    / IP67</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-primary px-space-xs py-0.5 rounded">Edge
-                                    NPU 26 TOPS</span>
-                            </div>
-                        </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>Immediate Stock</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                Inspect Series <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
-                        </div>
-                    </div>
-                    <!-- 3. 36-Port Managed Core Switches -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group ring-1 ring-primary/30">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-primary bg-primary/20 px-space-xs py-0.5 rounded font-semibold">SEC-03
-                                    // CORE FABRIC</span>
-                                <span class="material-symbols-outlined text-primary text-[24px]">developer_board</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">
-                                36-Port Managed Switches</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                Flagship high-density 1U &amp; 2U distribution platforms featuring 36x 10GbE / 100GbE
-                                QSFP28 ports, sub-600ns latency, and SONiC modular NOS support.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-primary/10 text-primary px-space-xs py-0.5 rounded">36x
-                                    100G QSFP28</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">7.2
-                                    Tbps Throughput</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-tertiary px-space-xs py-0.5 rounded">Hot-Swap
-                                    Fans N+1</span>
-                            </div>
-                        </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>2-3 Weeks</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="product-details-36-port-switch" href="#">
-                                Inspect Hardware <span
-                                    class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
-                        </div>
-                    </div>
-                    <!-- 4. Storage Disks & NVMe SAN Arrays -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-secondary bg-secondary/10 px-space-xs py-0.5 rounded font-semibold">SEC-04
-                                    // STORAGE SAN</span>
-                                <span
-                                    class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-[24px]">dns</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">
-                                Storage Disks &amp; NVMe SAN</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                All-flash NVMe-oF RoCEv2 networked storage arrays with PCIe Gen5 backplanes, SED
-                                military encryption, and real-time active-active deduplication.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">PCIe
-                                    5.0 U.3 NVMe</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">3.2M
-                                    IOPS Baseline</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">FIPS
-                                    140-3 Crypt</span>
-                            </div>
-                        </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>2 Weeks</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                Inspect Series <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
-                        </div>
-                    </div>
-                    <!-- 5. Network Cabling & Fiber Trunks -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-on-surface-variant bg-surface-container-high px-space-xs py-0.5 rounded font-semibold">SEC-05
-                                    // PASSIVE FABRIC</span>
-                                <span
-                                    class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-[24px]">settings_ethernet</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">
-                                Network Cabling &amp; Fiber Trunks</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                Mil-spec armored OM5 and OS2 pre-terminated MPO-24 trunk cables, plenum-rated LSZH bulk
-                                spools, and shielded Category 6A / 8 copper plant solutions.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">MTP/MPO-24
-                                    Elite</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">Armored
-                                    OS2 Single</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">CMP
-                                    Plenum Rated</span>
-                            </div>
-                        </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>Immediate Stock</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                Inspect Series <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
-                        </div>
-                    </div>
-                    <!-- 6. Transceivers & Patch Panels -->
-                    <div
-                        class="bg-surface-container p-space-md rounded-xl shadow-md hover:bg-surface-container-high transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start mb-space-sm">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm text-tertiary bg-tertiary/10 px-space-xs py-0.5 rounded font-semibold">SEC-06
-                                    // OPTICS</span>
-                                <span
-                                    class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-[24px]">hub</span>
-                            </div>
-                            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-space-xs">
-                                Transceivers &amp; Patch Panels</h3>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
-                                MSA-compliant 100G/400G/800G optical transceivers with digital optical monitoring (DOM),
-                                dense CWDM/DWDM mux demux cassettes, and angled patch panels.
-                            </p>
-                            <div class="flex flex-wrap gap-space-xs mb-space-md">
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">QSFP-DD
-                                    800G FR4</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">DWDM
-                                    C-Band Tunable</span>
-                                <span
-                                    class="font-spec-code-sm text-spec-code-sm bg-surface-container-lowest text-on-surface-variant px-space-xs py-0.5 rounded">48-Port
-                                    1U Angled</span>
-                            </div>
-                        </div>
-                        <div
-                            class="flex items-center justify-between pt-space-sm bg-surface-container-lowest/50 p-space-xs rounded-lg">
-                            <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">Lead Time:
-                                <strong>In Ready Reserve</strong></span>
-                            <a class="font-spec-code-sm text-spec-code-sm text-primary hover:underline flex items-center gap-1 font-semibold"
-                                data-path="catalog-and-15-item-matrix" href="#">
-                                Inspect Series <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                            </a>
+                        <div class="trust-divider"></div>
+                        <div class="trust-item">
+                            <strong>24/7</strong>
+                            <span>Technical support</span>
                         </div>
                     </div>
                 </div>
             </section>
-            <!-- Featured Hardware Spotlight: NX-3600-XG Enterprise Switch -->
-            <section
-                class="w-full bg-surface-container-low rounded-xl p-space-lg mb-space-xl shadow-lg relative overflow-hidden">
-                <div
-                    class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-space-md mb-space-lg">
-                    <div>
-                        <span
-                            class="font-label-caps text-label-caps text-primary tracking-widest uppercase bg-surface-container-lowest px-space-xs py-0.5 rounded">HARDWARE
-                            SPOTLIGHT // BOM FAVORITE</span>
-                        <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">NexGrid NX-3600-XG
-                            Core Aggregator</h2>
-                        <p class="font-body-md text-body-md text-on-surface-variant">Standardized for secure campus
-                            spines and air-gapped datacenter fabrics</p>
+
+
+            <!-- FEATURED PRODUCTS -->
+            <section class="section section-dark featured-products">
+                <div class="container">
+                    <div class="section-header light">
+                        <span class="section-label">Equipment Shop</span>
+                        <h2>Featured Products</h2>
+                        <p>Premium networking hardware, sourced and delivered directly.</p>
                     </div>
-                    <div class="flex items-center gap-space-sm">
-                        <a class="px-space-md py-space-xs bg-surface-container-high hover:bg-surface-bright text-on-surface font-spec-code text-spec-code rounded-lg transition-colors flex items-center gap-space-xs"
-                            data-path="product-details-36-port-switch" href="#">
-                            <span class="material-symbols-outlined text-[16px]">description</span>
-                            Open Technical Datasheet
-                        </a>
-                        <a class="px-space-md py-space-xs bg-primary-container text-on-primary-container hover:bg-primary font-spec-code text-spec-code font-semibold rounded-lg transition-colors flex items-center gap-space-xs"
-                            data-path="request-quote-rfq-bom" href="#">
-                            <span class="material-symbols-outlined text-[16px]">playlist_add</span>
-                            Pin to BOM Matrix
-                        </a>
-                    </div>
-                </div>
-                <!-- Interactive Port Layout Preview Visual -->
-                <div class="bg-surface-container-lowest p-space-md rounded-xl mb-space-md shadow-inner">
-                    <div
-                        class="flex justify-between items-center mb-space-xs text-on-surface-variant font-spec-code-sm text-spec-code-sm">
-                        <span>FRONT-PANEL SCHEMATIC // 36-PORT DUAL STACK CONFIGURATION</span>
-                        <span class="text-tertiary">LINK STATE: ALL PORTS OPTIMAL (100G LINKED)</span>
-                    </div>
-                    <!-- Port Array Graphic -->
-                    <div class="w-full bg-surface-dim p-space-sm rounded-lg flex flex-col gap-1 overflow-x-auto">
-                        <div class="flex gap-1 min-w-[700px] justify-between">
-                            <div class="flex gap-1">
-                                <!-- 18 Upper Ports -->
-                                <div
-                                    class="flex items-center gap-0.5 bg-surface-container-high px-1 py-1 rounded text-[10px] font-spec-code-sm text-outline">
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
+
+                    <% if (featuredProducts && featuredProducts.length> 0) { %>
+                        <div class="products-grid">
+
+                            <% featuredProducts.forEach(product=> { %>
+                                <div class="product-card">
+
+                                    <a href="/all/<%= product._id %>" class="product-image">
+                                        <img src="<%= product.images && product.images.length ? product.images[0].url : '/assets/img/no-image.jpg' %>"
+                                            alt="<%= product.name %>"
+                                            onerror="this.onerror=null; this.src='/assets/img/no-image.jpg';">
+                                    </a>
+
+                                    <div class="product-info">
+                                        <span class="product-category">
+                                            <%= product.category?.name || "Uncategorized" %>
+                                        </span>
+
+                                        <h3>
+                                            <a href="/all/<%= product._id %>">
+                                                <%= product.name %>
+                                            </a>
+                                        </h3>
+
+                                        <p>
+                                            <%= product.description.length> 160
+                                                ? product.description.substring(0, 160) + "..."
+                                                : product.description %>
+                                        </p>
+
+                                        <div class="product-price">
+                                            <a href="/all/<%= product._id %>"><strong>View Product</strong></a>
+                                        </div>
+
+                                        <% if (whatsappNumber) { %>
+  <a href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hello, I would like a quote for: ' + product.name) %>"
+     target="_blank" rel="noopener noreferrer"
+     class="btn btn-primary btn-sm">Ask for Quote</a>
+<% } else { %>
+  <a href="/shop/<%= product._id %>" class="btn btn-primary btn-sm">Ask for Quote</a>
+<% } %> 
+                                    </div>
+
                                 </div>
-                                <div
-                                    class="flex items-center gap-0.5 bg-surface-container-high px-1 py-1 rounded text-[10px] font-spec-code-sm text-outline">
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                </div>
-                            </div>
-                            <!-- Management & Console Block -->
-                            <div
-                                class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded text-on-surface-variant font-spec-code-sm text-spec-code-sm">
-                                <span class="w-4 h-3 bg-primary/70 rounded-sm inline-block"></span>
-                                <span>OOB-MGMT</span>
-                                <span class="w-3 h-3 bg-secondary rounded-full inline-block ml-2"></span>
-                                <span>CONSOLE</span>
-                            </div>
+                                <% }) %>
+
                         </div>
-                        <div class="flex gap-1 min-w-[700px] justify-between">
-                            <div class="flex gap-1">
-                                <!-- 18 Lower Ports -->
-                                <div
-                                    class="flex items-center gap-0.5 bg-surface-container-high px-1 py-1 rounded text-[10px] font-spec-code-sm text-outline">
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
+                        <% } else { %>
+                            <p style="text-align:center">New products are coming soon.</p>
+                            <% } %>
+
+                                <div class="text-center mt-8">
+                                    <a href="/all" class="btn btn-outline-light btn-lg">Browse Full Shop</a>
                                 </div>
-                                <div
-                                    class="flex items-center gap-0.5 bg-surface-container-high px-1 py-1 rounded text-[10px] font-spec-code-sm text-outline">
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                    <span class="w-3 h-3 bg-tertiary/80 rounded-sm inline-block"></span>
-                                </div>
-                            </div>
-                            <!-- Power Supply Status Indicators -->
-                            <div
-                                class="flex items-center gap-2 bg-surface-container px-2 py-1 rounded font-spec-code-sm text-spec-code-sm text-on-surface-variant">
-                                <span class="text-tertiary">PSU-1: 100% OK</span>
-                                <span class="text-tertiary">PSU-2: STANDBY</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Parameter Technical Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
-                    <div class="bg-surface-container p-space-sm rounded-lg flex flex-col justify-between shadow-sm">
-                        <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">PORT
-                            SPECIFICATION</span>
-                        <span class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1">36x 100G
-                            QSFP28</span>
-                        <span class="font-body-sm text-body-sm text-outline">Breakout 4x25G / 4x10G per port</span>
-                    </div>
-                    <div class="bg-surface-container p-space-sm rounded-lg flex flex-col justify-between shadow-sm">
-                        <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">BACKPLANE
-                            SWITCHING</span>
-                        <span class="font-headline-sm text-headline-sm font-bold text-primary mt-1">7.2 Tbps Full
-                            Duplex</span>
-                        <span class="font-body-sm text-body-sm text-outline">Deterministic cut-through latency
-                            &lt;480ns</span>
-                    </div>
-                    <div class="bg-surface-container p-space-sm rounded-lg flex flex-col justify-between shadow-sm">
-                        <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">POWER &amp;
-                            THERMAL</span>
-                        <span class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1">Dual 850W
-                            Platinum</span>
-                        <span class="font-body-sm text-body-sm text-outline">Reversible airflow (port-to-power)</span>
-                    </div>
-                    <div class="bg-surface-container p-space-sm rounded-lg flex flex-col justify-between shadow-sm">
-                        <span class="font-spec-code-sm text-spec-code-sm text-on-surface-variant">CRYPTOGRAPHIC
-                            INTEGRITY</span>
-                        <span class="font-headline-sm text-headline-sm font-bold text-tertiary mt-1">MACsec
-                            256-bit</span>
-                        <span class="font-body-sm text-body-sm text-outline">Wire-speed encryption across all
-                            interfaces</span>
-                    </div>
                 </div>
             </section>
-            <!-- Defense & Statutory Compliance Assurance Section -->
-            <section
-                class="w-full bg-surface-container-lowest p-space-lg lg:p-space-xl rounded-xl mb-space-xl shadow-md">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
-                    <div class="lg:col-span-5 flex flex-col gap-space-sm">
-                        <div class="flex items-center gap-space-xs">
-                            <span class="material-symbols-outlined text-tertiary text-[20px]">verified_user</span>
-                            <span
-                                class="font-label-caps text-label-caps uppercase text-tertiary font-bold tracking-widest">Statutory
-                                Assurance</span>
+
+            <!-- WHY US -->
+            <section class="section why-us">
+                <div class="container">
+                    <div class="why-grid">
+                        <div class="why-text">
+                            <span class="section-label">Why Choose dozextech</span>
+                            <h2>A Legacy of Technical Excellence</h2>
+                            <p>Founded by one of Cross River State's foremost networking professionals and now led by
+                                the
+                                next generation of engineers, dozextech Satellite combines decades of experience with
+                                cutting-edge expertise.</p>
+                            <ul class="why-list">
+                                <li><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>Certified network engineers with enterprise-grade experience</li>
+                                <li><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>MikroTik, Cisco, and Ubiquiti certified deployments</li>
+                                <li><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>Trusted by UNICAL, corporate clients, and institutions</li>
+                                <li><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>End-to-end service from planning to post-deployment support</li>
+                            </ul>
+                            <a href="about" class="btn btn-primary">Our Story</a>
                         </div>
-                        <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">NDAA &amp; TAA Certified
-                            Hardware Supply Chain</h2>
-                        <p class="font-body-md text-body-md text-on-surface-variant">
-                            Dozextechenforces strict cryptographic firmware verification, component-level
-                            provenance tracking, and zero banned-vendor subcomponents across our active portfolio.
-                        </p>
-                        <div class="pt-space-xs flex flex-col gap-space-xs font-spec-code-sm text-spec-code-sm">
-                            <div class="flex items-center gap-space-sm text-on-surface">
-                                <span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
-                                <span>National Defense Authorization Act (NDAA) Section 889 Compliant</span>
-                            </div>
-                            <div class="flex items-center gap-space-sm text-on-surface">
-                                <span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
-                                <span>Trade Agreements Act (TAA) US &amp; Designated Country Assembly</span>
-                            </div>
-                            <div class="flex items-center gap-space-sm text-on-surface">
-                                <span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
-                                <span>NIST SP 800-161 Cyber Supply Chain Risk Management (C-SCRM)</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Compliance Matrix Cards & Data Viz -->
-                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-                        <div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-sm">
-                            <div>
-                                <div class="flex justify-between items-center mb-space-xs">
-                                    <span class="font-label-caps text-label-caps uppercase text-primary font-bold">FIPS
-                                        140-3 LEVEL 2</span>
-                                    <span class="material-symbols-outlined text-primary text-[20px]">lock</span>
-                                </div>
-                                <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Tamper
-                                    Evident Enclosure</h4>
-                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                                    Active physical micro-switches and zero-trace cryptographic erase trigger upon
-                                    unpermitted chassis opening.
-                                </p>
-                            </div>
-                            <div class="pt-space-md">
-                                <div
-                                    class="flex justify-between font-spec-code-sm text-spec-code-sm text-on-surface-variant mb-1">
-                                    <span>Cryptographic Validation</span>
-                                    <span class="text-tertiary">100% Tested</span>
-                                </div>
-                                <div class="w-full bg-surface-dim h-1.5 rounded-full overflow-hidden">
-                                    <div class="bg-tertiary h-full w-full"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-sm">
-                            <div>
-                                <div class="flex justify-between items-center mb-space-xs">
-                                    <span
-                                        class="font-label-caps text-label-caps uppercase text-tertiary font-bold">PROVENANCE
-                                        &amp; CAGE</span>
-                                    <span
-                                        class="material-symbols-outlined text-tertiary text-[20px]">assured_workload</span>
-                                </div>
-                                <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">DoD Entity
-                                    Registration</h4>
-                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                                    Direct procurement clearance via SAM.gov under CAGE 7K8M2. Compatible with FAR and
-                                    DFARS defense clauses.
-                                </p>
-                            </div>
-                            <div class="pt-space-md">
-                                <div
-                                    class="flex justify-between font-spec-code-sm text-spec-code-sm text-on-surface-variant mb-1">
-                                    <span>SAM.gov Entity Status</span>
-                                    <span class="text-primary font-bold">ACTIVE // VALIDATED</span>
-                                </div>
-                                <div class="w-full bg-surface-dim h-1.5 rounded-full overflow-hidden">
-                                    <div class="bg-primary h-full w-full"></div>
-                                </div>
+                        <div class="why-image">
+                            <div class="why-image-card">
+                                <div class="stat-block"><span class="stat-num">UNICAL</span><span
+                                        class="stat-label">Medical
+                                        College Network</span></div>
+                                <div class="stat-block"><span class="stat-num">Gen 3</span><span
+                                        class="stat-label">Starlink
+                                        Certified</span></div>
+                                <div class="stat-block"><span class="stat-num">CCR2116</span><span
+                                        class="stat-label">Enterprise Hardware</span></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
-            <!-- Interactive RFQ Ingestion Drawer / Action Block -->
-            <section
-                class="w-full bg-primary-container/10 p-space-lg rounded-xl mb-space-xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
-                <div class="flex items-center gap-space-md">
-                    <div
-                        class="p-space-sm bg-primary-container text-on-primary-container rounded-xl shrink-0 hidden sm:flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[32px]">architecture</span>
-                    </div>
-                    <div>
-                        <h3 class="font-headline-md text-headline-md font-bold text-on-surface">Initiate Project Bill of
-                            Materials (BOM)</h3>
-                        <p class="font-body-md text-body-md text-on-surface-variant">Direct RFQ desk routing for systems
-                            architects, federal contractors, and IT procurement teams.</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-space-sm shrink-0 w-full md:w-auto">
-                    <a class="w-full md:w-auto text-center px-space-lg py-space-sm bg-primary-container text-on-primary-container hover:bg-primary font-headline-sm text-headline-sm font-semibold rounded-lg transition-colors shadow-md"
-                        data-path="request-quote-rfq-bom" href="#">
-                        Launch RFQ Generator
-                    </a>
-                </div>
-            </section>
-        </div>
-        <script>
-                // Hero Carousel Logic
-                (function initHeroCarousel() {
-                    const slides = document.querySelectorAll('.hero-slide');
-                    const dots = document.querySelectorAll('.carousel-dot');
-                    const prevBtn = document.getElementById('carousel-prev-btn');
-                    const nextBtn = document.getElementById('carousel-next-btn');
-                    const carouselEl = document.getElementById('hero-carousel');
-                    const labelEl = document.getElementById('carousel-active-label');
 
-                    if (!slides.length) return;
-
-                    let currentIndex = 0;
-                    const totalSlides = slides.length;
-                    let autoInterval = null;
-
-                    const moduleLabels = [
-                        'MODULE: CORE FABRIC (SLIDE 1/3)',
-                        'MODULE: BGP & ASIC ROUTING (SLIDE 2/3)',
-                        'MODULE: AI PERIMETER & SAN (SLIDE 3/3)'
-                    ];
-
-                    function showSlide(index) {
-                        if (index < 0) {
-                            currentIndex = totalSlides - 1;
-                        } else if (index >= totalSlides) {
-                            currentIndex = 0;
-                        } else {
-                            currentIndex = index;
-                        }
-
-                        slides.forEach((slide, i) => {
-                            if (i === currentIndex) {
-                                slide.classList.remove('opacity-0', 'scale-95', 'pointer-events-none', 'absolute', 'z-0');
-                                slide.classList.add('opacity-100', 'scale-100', 'z-10');
-                            } else {
-                                slide.classList.remove('opacity-100', 'scale-100', 'z-10');
-                                slide.classList.add('opacity-0', 'scale-95', 'pointer-events-none', 'absolute', 'z-0');
-                            }
-                        });
-
-                        dots.forEach((dot, i) => {
-                            if (i === currentIndex) {
-                                dot.classList.remove('w-2.5', 'bg-outline-variant');
-                                dot.classList.add('w-7', 'bg-primary');
-                            } else {
-                                dot.classList.remove('w-7', 'bg-primary');
-                                dot.classList.add('w-2.5', 'bg-outline-variant');
-                            }
-                        });
-
-                        if (labelEl && moduleLabels[currentIndex]) {
-                            labelEl.textContent = moduleLabels[currentIndex];
-                        }
-                    }
-
-                    function startAutoRotation() {
-                        stopAutoRotation();
-                        autoInterval = setInterval(() => {
-                            showSlide(currentIndex + 1);
-                        }, 5500);
-                    }
-
-                    function stopAutoRotation() {
-                        if (autoInterval) {
-                            clearInterval(autoInterval);
-                            autoInterval = null;
-                        }
-                    }
-
-                    if (prevBtn) {
-                        prevBtn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            showSlide(currentIndex - 1);
-                            startAutoRotation();
-                        });
-                    }
-
-                    if (nextBtn) {
-                        nextBtn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            showSlide(currentIndex + 1);
-                            startAutoRotation();
-                        });
-                    }
-
-                    dots.forEach((dot) => {
-                        dot.addEventListener('click', () => {
-                            const targetIndex = parseInt(dot.getAttribute('data-dot-index'), 10);
-                            showSlide(targetIndex);
-                            startAutoRotation();
-                        });
-                    });
-
-                    if (carouselEl) {
-                        carouselEl.addEventListener('mouseenter', stopAutoRotation);
-                        carouselEl.addEventListener('mouseleave', startAutoRotation);
-                    }
-
-                    // Initialize state & start auto rotation
-                    showSlide(0);
-                    startAutoRotation();
-                })();
-
-            // Quick Filter simulation logic for enterprise UI responsiveness
-            const applyBtn = document.getElementById('spec-filter-apply');
-            if (applyBtn) {
-                applyBtn.addEventListener('click', () => {
-                    const formFactor = document.getElementById('spec-form-factor').value;
-                    const throughput = document.getElementById('spec-throughput').value;
-                    const poe = document.getElementById('spec-poe').value;
-
-                    applyBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span> Querying...';
-                    setTimeout(() => {
-                        applyBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Filter Synced';
-                        setTimeout(() => {
-                            applyBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">filter_alt</span> Query Matrix';
-                        }, 1500);
-                    }, 500);
-                });
-            }
-        </script>
-    </main>
-    <footer class="w-full bg-surface-container-lowest mt-space-xl pt-space-xl pb-space-lg">
-        <div class="max-w-7xl mx-auto px-gutter">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg pb-space-xl">
-                <div class="flex flex-col gap-space-sm">
-                    <div class="flex items-center gap-space-sm"><img alt="DozextechProfile"
-                            class="w-8 h-8 rounded-full object-cover"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLUZ1T63i72bCidYZfJ-3DHljGwth8F8jjsAq41RKqwpfPHg5L5uP_DFwz-RIsAHg862LRTO3iQ7RPmF6zP0RHNAH1ajv6BSvi-TiOpB8tCeCh5UoVG3mO_6KSbt9cZOTRmtHql_AEuwDi23878OkkUaK6ezD3OA9-EqIzmM4EVT1GEq-6ZtqRX_0Ve-WgG0qw7NKVxeqmtW_p5p0FoguxcFwIuFVKw94WzpMlekBtNUq5t0_g4P7N" />
-                        <div class="flex flex-col"><span
-                                class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-none font-bold">NexGrid</span><span
-                                class="font-label-caps text-label-caps tracking-widest text-primary leading-tight uppercase font-semibold">Networks</span>
+            <!-- CTA -->
+            <section class="section cta-section">
+                <div class="container">
+                    <div class="cta-box">
+                        <h2>Ready to upgrade your infrastructure?</h2>
+                        <p>Talk to our engineers today. No obligation, just honest technical advice.</p>
+                        <div class="cta-actions">
+                            <a href="#contact" class="btn btn-primary btn-lg">Get in Touch</a>
+                            <% if (whatsappNumber) { %>
+  <a href="https://wa.me/<%= whatsappNumber %>" class="btn btn-outline btn-lg" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+<% } %>
                         </div>
                     </div>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Deterministic optical
-                        fabric, hardened multi-gigabit routing, and high-density chassis systems built for defense,
-                        aerospace, and carrier-grade data hubs.</p>
-                    <div
-                        class="flex flex-col gap-space-xs font-spec-code-sm text-spec-code-sm text-on-surface-variant mt-space-xs">
-                        <span>CAGE: 7K8M2 | DUNS: 08-941-2291</span><span>FSC: 5895 - Telecommunications Systems</span>
-                    </div>
                 </div>
-                <div class="flex flex-col gap-space-sm">
-                    <h4 class="font-label-caps text-label-caps tracking-wider text-primary uppercase font-bold">Hardware
-                        Matrix</h4>
-                    <ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
-                        <li><a class="hover:text-on-surface transition-colors" data-path="catalog-and-15-item-matrix"
-                                href="#">High-Density 36-Port Core Switches</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" data-path="catalog-and-15-item-matrix"
-                                href="#">Carrier Routing &amp; Edge Gateways</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" data-path="catalog-and-15-item-matrix"
-                                href="#">Dense DWDM &amp; Optical Transceivers</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" data-path="catalog-and-15-item-matrix"
-                                href="#">Hardened Industrial PoE+ Platforms</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" data-path="catalog-and-15-item-matrix"
-                                href="#">Perimeter Surveillance &amp; CCTV Aggregators</a></li>
-                    </ul>
-                </div>
-                <div class="flex flex-col gap-space-sm">
-                    <h4 class="font-label-caps text-label-caps tracking-wider text-primary uppercase font-bold">
-                        Engineering &amp; Support</h4>
-                    <ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
-                        <li><a class="hover:text-on-surface transition-colors" href="#">NOC Escalation (24/7/365
-                                SLA)</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" href="#">Hardware Architecture CAD
-                                Library</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" href="#">Firmware Cryptographic Hash
-                                Keys</a></li>
-                        <li><a class="hover:text-on-surface transition-colors" href="#">Carrier Interop Test Vectors</a>
-                        </li>
-                        <li><a class="hover:text-on-surface transition-colors" data-path="request-quote-rfq-bom"
-                                href="#">Direct Procurement Desk &amp; RFQ</a></li>
-                    </ul>
-                </div>
-                <div class="flex flex-col gap-space-sm">
-                    <h4 class="font-label-caps text-label-caps tracking-wider text-primary uppercase font-bold">
-                        Statutory Compliance</h4>
-                    <div class="grid grid-cols-2 gap-space-xs font-spec-code-sm text-spec-code-sm">
-                        <div class="p-space-xs bg-surface-container rounded text-on-surface flex flex-col"><span
-                                class="text-tertiary font-bold">NDAA 889</span><span>Compliant</span></div>
-                        <div class="p-space-xs bg-surface-container rounded text-on-surface flex flex-col"><span
-                                class="text-tertiary font-bold">TAA US-MADE</span><span>Verified</span></div>
-                        <div class="p-space-xs bg-surface-container rounded text-on-surface flex flex-col"><span
-                                class="text-tertiary font-bold">ISO 9001:2015</span><span>Certified</span></div>
-                        <div class="p-space-xs bg-surface-container rounded text-on-surface flex flex-col"><span
-                                class="text-tertiary font-bold">IEEE 802.3bt</span><span>PoE Type 4</span></div>
-                    </div>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant text-[11px] leading-tight mt-space-xs">
-                        All active routing systems and cryptographic transceivers meet Federal Information Processing
-                        Standards (FIPS 140-3 Level 2).</p>
-                </div>
-            </div>
-            <div
-                class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-spec-code-sm text-spec-code-sm">
-                <p>© 2025 DozextechInfrastructure Corporation. All enterprise rights reserved.</p>
-                <div class="flex items-center gap-space-md flex-wrap"><a class="hover:text-on-surface transition-colors"
-                        href="#">Security Whitepapers</a><a class="hover:text-on-surface transition-colors"
-                        href="#">Export Controls (ITAR)</a><a class="hover:text-on-surface transition-colors"
-                        href="#">Legal &amp; Privacy</a></div>
-            </div>
-        </div>
-    </footer>
-    <script>const drawerBtn = document.getElementById('mobile-drawer-btn'); const drawer = document.getElementById('mobile-drawer'); if (drawerBtn && drawer) { drawerBtn.addEventListener('click', () => { drawer.classList.toggle('hidden'); }); }</script>
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            <%- include('./snippets/footer.ejs') %>
+        </footer>
+
+        <script src="/assets/js/mainf46b.js"></script>
+
 </body>
 
 </html>

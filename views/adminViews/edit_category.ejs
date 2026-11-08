@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('../snippets/heads.ejs') %>
+
+        <style>
+            .category-message {
+                padding: 12px 15px;
+                margin-bottom: 18px;
+                border-radius: 6px;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            .category-message.success {
+                display: block;
+                color: #166534;
+                background: #dcfce7;
+                border: 1px solid #86efac;
+            }
+
+            .category-message.error {
+                display: block;
+                color: #991b1b;
+                background: #fee2e2;
+                border: 1px solid #fca5a5;
+            }
+
+            .field .err {
+                display: none;
+                color: #dc2626;
+                font-size: 12px;
+                margin-top: 5px;
+            }
+
+            .field.has-error .err {
+                display: block;
+            }
+
+            .field.has-error input {
+                border-color: #dc2626;
+            }
+
+            [hidden] {
+                display: none !important;
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+        </style>
+</head>
+
+<body>
+
+    <!-- headers from ejs -->
+    <%- include('../snippets/header.ejs') %>
+
+
+        <aside class="side">
+            <%- include('../snippets/asidebar.ejs') %>
+
+        </aside>
+
+
+        <div class="scrim" id="scrim"></div>
+        <div class="toast" id="toast" role="status"></div>
+        <main>
+            <div class="ph">
+                <div>
+                    <h1>Categories</h1>
+                    <p>Organise your product and service categories</p>
+                </div>
+            </div>
+            <div class="grid split">
+
+
+                <form class="card" id="editCategoryForm" novalidate>
+
+                    <h2>Edit category</h2>
+
+                    <div id="editCategoryMessage" class="category-message" role="alert" aria-live="polite" hidden></div>
+
+                    <!-- Category ID -->
+                    <input type="hidden" id="editCategoryId" value="<%= category._id %>">
+
+                    <div class="f" style="grid-template-columns:1fr">
+
+                        <!-- Category Name -->
+                        <div class="field">
+
+                            <label for="editCn">Category name</label>
+
+                            <input id="editCn" type="text" required minlength="2" maxlength="30"
+                                placeholder="e.g. Wireless Bridges" value="<%= category.name %>">
+
+                            <div class="err">Enter a category name.</div>
+
+                        </div>
+
+
+                        <!-- Category Type -->
+                        <div>
+
+                            <label for="editCt">Type</label>
+
+                            <select id="editCt" required>
+
+                                <option value="Product" <%=category.type==="Product" ? "selected" : "" %>
+                                    >
+                                    Product
+                                </option>
+
+                                <!-- <option value="Service" <%=category.type==="Service" ? "selected" : "" %>
+                                    >
+                                    Service
+                                </option> -->
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Description -->
+                        <!-- <div>
+
+                            <label for="editCd">
+                                Description <small>optional</small>
+                            </label>
+
+                            <textarea id="editCd" maxlength="700" style="height:90px"
+                                placeholder="What belongs in this category?"><%= category.description || "" %></textarea>
+
+                        </div> -->
+
+                    </div>
+
+
+                    <!-- Actions -->
+                    <div class="actions">
+
+                        <button class="btn p" type="submit" id="updateCategoryBtn">
+                            Update category
+                        </button>
+
+                        <a href="/admin/categories" class="btn">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+
+            </div>
+        </main>
+
+        <!-- <template id="row-tpl">
+      <tr>
+        <td class="n"><b></b><small></small></td>
+        <td><span class="tag"></span></td>
+        <td>0</td>
+        <td>
+          <div class="act"><button class="icon-btn ic-edit" data-edit aria-label="Edit category"></button><button
+              class="icon-btn d ic-del" data-delete aria-label="Delete category"></button></div>
+        </td>
+      </tr>
+    </template> -->
+        <script src="/js/app.js"></script>
+        <script src="/formHandler/edit_category.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+<header class="top">
+  <button class="icon-btn" id="menu" aria-label="Open menu"><svg viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg></button>
+  <span class="brand">Dozextech</span>
+  <!-- <form class="search" action="products.html" method="get" role="search"><svg viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg><input name="q" placeholder="Search products or SKU" aria-label="Search products"></form> -->
+  <span class="sp"></span>
+  <button class="icon-btn" id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+    </svg></button>
+  <div class="user">
+    <span class="avatar">
+        <%= _admin?.name
+            ? _admin.name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase()
+            : "AD" %>
+    </span>
+
+    <div>
+        <b><%= _admin?.email || "Administrator" %></b>
+        <small><%= _admin?.role || "Admin" %></small>
+    </div>
+</div>
+</header>

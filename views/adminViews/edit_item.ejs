@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <%- include('../snippets/heads.ejs') %>
+
+    <style>
+      [data-f].invalid .err {
+        display: block;
+        color: #dc2626;
+      }
+
+      .err {
+        display: none;
+      }
+
+      #pv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      #save:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      
+/* Form notifications */
+#form-notification {
+  display: none;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+#form-notification.error {
+  display: block;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+}
+
+#form-notification.success {
+  display: block;
+  color: #067647;
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+}
+
+/* Field validation */
+[data-f].invalid input,
+[data-f].invalid select,
+[data-f].invalid textarea {
+  border-color: #dc2626 !important;
+}
+
+[data-f] .err {
+  display: none;
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+[data-f].invalid .err {
+  display: block;
+}
+
+/* Image previews */
+#pv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#pv img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Loading button */
+#save:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+    </style>
+</head>
+
+<body>
+
+  <!-- headers from ejs -->
+  <%- include('../snippets/header.ejs') %>
+
+
+    <aside class="side">
+      <%- include('../snippets/asidebar.ejs') %>
+
+    </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+
+  <main>
+    <div class="ph">
+      <div>
+        <h1 id="title">Add item</h1>
+        <p id="sub">Add a new product or service and assign it to a category</p>
+      </div>
+    </div>
+    <form class="card" id="fm" novalidate data-id="<%= item._id %>">
+  <div class="f">
+
+    <div class="full" data-f>
+      <label for="n">Name</label>
+      <input id="n" required value="<%= item.name %>" placeholder="e.g. UniFi U6 Pro Access Point">
+      <div class="err"></div>
+    </div>
+
+    <div data-f>
+      <label for="c">Category
+        <small><a href="/admin/category" style="color:var(--lnk)">Manage categories</a></small>
+      </label>
+      <select id="c" required>
+        <option value="">Select a category</option>
+        <% categories.forEach(category => { %>
+          <option value="<%= category._id %>"
+            <%= String(item.category) === String(category._id) ? "selected" : "" %>>
+            <%= category.name %>
+          </option>
+        <% }) %>
+      </select>
+      <div class="err"></div>
+    </div>
+
+    <div data-f>
+      <label for="b">Brand</label>
+      <input id="b" value="<%= item.brand || '' %>" placeholder="e.g. Ubiquiti">
+    </div>
+
+    <div class="full" data-f>
+      <label for="ds">Product description</label>
+      <textarea id="ds" required placeholder="Key specifications, what it is used for and what is included."><%= item.description %></textarea>
+      <div class="err"></div>
+    </div>
+
+    <div class="full" data-f id="imgbox">
+      <span class="lbl">Images <small>1 to 4 photos. The first one is the cover.</small></span>
+
+      <!-- Existing images -->
+      <div class="previews" id="existing">
+        <% item.images.forEach(image => { %>
+          <div class="eimg" data-public-id="<%= image.publicId %>" style="position:relative;display:inline-block;margin:0 8px 8px 0">
+            <img src="<%= image.url %>" alt="Current image"
+                 style="width:100px;height:100px;object-fit:cover;border-radius:8px"
+                 onerror="this.onerror=null; this.src='/assets/img/no-image.jpg';">
+            <button type="button" class="rm"
+                    style="position:absolute;top:4px;right:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#c0392b;color:#fff;font-size:12px">
+              Remove
+            </button>
+          </div>
+        <% }) %>
+      </div>
+
+      <label class="drop">
+        <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
+        <b>Click to add more images</b>JPG, PNG or WEBP, up to 4 images in total
+      </label>
+
+      <!-- New image previews -->
+      <div class="previews" id="pv"></div>
+      <div class="err"></div>
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/admin/products">Cancel</a>
+    <button class="btn p" type="submit" id="save">Save changes</button>
+  </div>
+</form>
+
+<div id="form-notification" role="status" aria-live="polite" style="display:none"></div>
+  </main>
+  <template id="pv-tpl">
+    <div class="pv"><img alt=""><span>Cover</span><button type="button" aria-label="Remove image">&times;</button></div>
+  </template>
+  <script src="/js/app.js"></script>
+  <script src="/formHandler/edit_item.js"></script>
+  
+</body>
+
+</html>

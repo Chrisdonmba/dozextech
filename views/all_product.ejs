@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <%- include('./snippets/head.ejs') %>
+
+</head>
+
+<body class="">
+
+    <%- include('./snippets/headers_navbar.ejs') %>
+
+
+        <main>
+
+            <div class="shop-jumia">
+
+                <h1 class="sr-only">Shop — networking, CCTV &amp; internet equipment</h1>
+
+                <!-- Mobile-only top search bar opticsat -->
+                <div class="mobile-search-top">
+                    <form action="/all" method="GET" class="mobile-top-form" role="search">
+                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" name="search" aria-label="Search products"
+                            placeholder="Search products, brands…" value="">
+                        <button type="submit" aria-label="Search">
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Banner Area: Category sidebar + Carousel + Side panels -->
+                <div class="container">
+                    <div class="shop-banner-area">
+
+                        <aside class="shop-sidebar-cats">
+                            <div class="shop-cat-hdr">All Categories</div>
+                            <ul>
+                                <li>
+                                    <a href="/all" class="<%= !activeCategory ? 'active' : '' %>">All Products</a>
+                                </li>
+
+                                <% categories.forEach(category=> { %>
+                                    <li>
+                                        <a href="/all?category=<%= category._id %>"
+                                            class="<%= String(category._id) === activeCategory ? 'active' : '' %>">
+                                            <%= category.name %>
+                                        </a>
+                                    </li>
+                                    <% }) %>
+                            </ul>
+                        </aside>
+
+                        <!-- Hero Carousel -->
+                        <div class="shop-hero-carousel" id="shopCarousel" role="region" aria-roledescription="carousel"
+                            aria-label="Store highlights" tabindex="0">
+                            <div class="carousel-slide active" aria-hidden="false">
+                                <img src="https://opticsat.com.ng/public/uploads/prod_3b866b3c0154084c.jpg"
+                                    alt="Premium Networking Equipment" class="carousel-bg-img" fetchpriority="high">
+                                <div class="carousel-content shop-hero-inner">
+                                    <span class="shop-hero-tag">OpticSat Store</span>
+                                    <h2>Premium Networking Equipment</h2>
+                                    <p>MikroTik · Ubiquiti · Starlink · CCTV</p> <a href="/all"
+                                        class="shop-hero-cta">Shop
+                                        Now</a>
+                                </div>
+                            </div>
+                            <div class="carousel-slide" aria-hidden="true">
+                                <img src="https://opticsat.com.ng/public/uploads/prod_e0bf26a5fc62ea59.jpg" alt=""
+                                    class="carousel-bg-img" loading="lazy">
+                                <div class="carousel-content shop-hero-inner">
+                                    <span class="shop-hero-tag">OpticSat Store</span>
+                                    <h2></h2>
+                                    <a href="/all" class="shop-hero-cta">Shop Now</a>
+                                </div>
+                            </div>
+                            <div class="carousel-slide" aria-hidden="true">
+                                <img src="https://opticsat.com.ng/public/uploads/prod_3f5a5ec33a4ee4cf.jpg" alt=""
+                                    class="carousel-bg-img" loading="lazy">
+                                <div class="carousel-content shop-hero-inner">
+                                    <span class="shop-hero-tag">OpticSat Store</span>
+                                    <h2></h2>
+                                    <a href="/all" class="shop-hero-cta">Shop Now</a>
+                                </div>
+                            </div>
+
+                            <button type="button" class="carousel-btn carousel-prev" id="carPrev"
+                                aria-label="Previous slide">&#8249;</button>
+                            <button type="button" class="carousel-btn carousel-next" id="carNext"
+                                aria-label="Next slide">&#8250;</button>
+                            <div class="carousel-dots" id="carDots" role="tablist" aria-label="Choose slide">
+                                <button type="button" class="carousel-dot active" data-idx="0"
+                                    aria-label="Go to slide 1"></button>
+                                <button type="button" class="carousel-dot" data-idx="1"
+                                    aria-label="Go to slide 2"></button>
+                                <button type="button" class="carousel-dot" data-idx="2"
+                                    aria-label="Go to slide 3"></button>
+                            </div>
+                        </div>
+
+                        <div class="shop-side-panels">
+                            <div class="shop-side-panel sp-green">
+                                <svg aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                                <div><strong>Fast Delivery</strong><span>Nationwide</span></div>
+                            </div>
+                            <div class="shop-side-panel sp-orange">
+                                <svg aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                                <div><strong>100% Genuine</strong><span>Trusted Brands</span></div>
+                            </div>
+                            <div class="shop-side-panel sp-blue">
+                                <svg aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path
+                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                </svg>
+                                <div><strong>Call to Order</strong><span>Quick support</span></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Category quick-links strip -->
+                <div class="shop-strip">
+                    <div class="container">
+                        <div class="strip-inner">
+
+                            <% categories.forEach(category=> { %>
+                                <a href="/all?category=<%= category._id %>"
+                                    class="strip-item <%= String(category._id) === activeCategory ? 'active' : '' %>">
+                                    <span class="strip-icon" aria-hidden="true">
+                                        <%= category.icon || "📦" %>
+                                    </span>
+                                    <span>
+                                        <%= category.name %>
+                                    </span>
+                                </a>
+                                <% }) %>
+
+                                    <!-- <a href="https://wa.me/2348063845161" target="_blank" rel="noopener noreferrer" class="strip-item">
+        <span class="strip-icon" aria-hidden="true">📞</span>
+        <span>Call to Order</span>
+      </a> -->
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container shop-main">
+
+                    <!-- Search bar -->
+                    <div class="jm-search-wrap">
+                        <form action="/all" method="GET" class="jm-search-form" role="search">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            <input type="text" name="search" aria-label="Search products, brands and categories"
+                                placeholder="Search products, brands and categories…" value="">
+                            <button type="submit">Search</button>
+                        </form>
+                    </div>
+
+
+                    <!-- Flash Sales -->
+
+                    <!-- Products section -->
+                    <div class="jm-products-section">
+                        <div class="jm-prod-hdr">
+                            <h3>
+                                All Products <span class="jm-prod-count">(<%= products.length %>)</span>
+                            </h3>
+
+                            <div class="jm-cat-tabs">
+                                <a href="/all" class="jm-cat-tab <%= !activeCategory ? 'active' : '' %>">All</a>
+
+                                <% categories.forEach(category=> { %>
+                                    <a href="/all?category=<%= category._id %>"
+                                        class="jm-cat-tab <%= String(category._id) === activeCategory ? 'active' : '' %>">
+                                        <%= category.name %>
+                                    </a>
+                                    <% }) %>
+                            </div>
+                        </div>
+
+                        <% if (products.length> 0) { %>
+                            <div class="jm-grid">
+
+                                <% products.forEach(product=> { %>
+                                    <div class="jm-card">
+                                        <a href="/all/<%= product._id %>" class="jm-card-img">
+                                            <img src="<%= product.images && product.images.length ? product.images[0].url : '/assets/img/no-image.jpg' %>"
+                                                alt="<%= product.name %>" loading="lazy"
+                                                onerror="this.onerror=null; this.src='/assets/img/no-image.jpg';">
+                                        </a>
+
+                                        <div class="jm-card-body">
+                                            <a href="/all/<%= product._id %>" class="jm-card-name">
+                                                <%= product.name %>
+                                            </a>
+
+                                            <% if (product.brand) { %>
+                                                <small>
+                                                    <%= product.brand %>
+                                                </small>
+                                                <% } %>
+
+                                                    <div class="jm-card-price">
+                                                        <a href="/all/<%= product._id %>"><strong>View
+                                                                Product</strong></a>
+                                                    </div>
+
+                                                    <% if (whatsappNumber) { %>
+  <a href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hello, I would like a quote for: ' + product.name) %>"
+     target="_blank" rel="noopener noreferrer"
+     class="btn btn-primary btn-sm">Ask for Quote</a>
+<% } else { %>
+  <a href="/shop/<%= product._id %>" class="btn btn-primary btn-sm">Ask for Quote</a>
+<% } %>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+
+                            </div>
+                            <% } else { %>
+                                <p style="text-align:center; padding:30px;">
+                                    No products found in this category yet.
+                                </p>
+                                <% } %>
+                    </div>
+
+                </div>
+            </div>
+
+            <script>
+                (function () {
+                    var flashEndTs = 0;
+                    var end = flashEndTs ? new Date(flashEndTs) : (function () { var d = new Date(); d.setHours(23, 59, 59, 0); return d; })();
+                    function tick() {
+                        var now = new Date(), diff = Math.max(0, end - now);
+                        var fh = document.getElementById('fh'), fm = document.getElementById('fm'), fs_ = document.getElementById('fs');
+                        if (fh) fh.textContent = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                        if (fm) fm.textContent = String(Math.floor(diff % 3600000 / 60000)).padStart(2, '0');
+                        if (fs_) fs_.textContent = String(Math.floor(diff % 60000 / 1000)).padStart(2, '0');
+                    }
+                    tick(); setInterval(tick, 1000);
+                })();
+            </script>
+        </main>
+
+        <footer class="footer">
+            <%- include('./snippets/footer.ejs') %>
+        </footer>
+
+        <!-- <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script> -->
+        <script src="/assets/js/main.js"></script>
+</body>
+
+</html>
