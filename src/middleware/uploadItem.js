@@ -1,3 +1,5 @@
+const { default: mongoose } = require('mongoose');
+
 const multer = require("multer");
 const { v2: cloudinary } = require("cloudinary");
 

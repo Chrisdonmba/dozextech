@@ -202,6 +202,55 @@
       });
     </script>
 
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const tableBody = document.querySelector("#tb tbody");
+    const emptyMessage = document.getElementById("empty");
+    if (!tableBody) return;
+
+    tableBody.addEventListener("click", async event => {
+      const button = event.target.closest("[data-delete]");
+      if (!button) return;
+
+      const name = button.dataset.name;
+      if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+
+      button.disabled = true;
+
+      try {
+        const response = await fetch(`/admin/delete-item/${button.dataset.delete}`, {
+          method: "DELETE",
+          headers: { "Accept": "application/json" }
+        });
+
+        const type = response.headers.get("content-type") || "";
+        if (!type.includes("application/json")) {
+          throw new Error(
+            response.redirected
+              ? "Your session may have expired. Please sign in again."
+              : "Unexpected server response. Please try again."
+          );
+        }
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to delete item.");
+        }
+
+        button.closest("tr").remove();
+
+        if (!tableBody.querySelector("tr[data-name]") && emptyMessage) {
+          emptyMessage.hidden = false;
+        }
+
+      } catch (error) {
+        button.disabled = false;
+        alert(error.message);
+      }
+    });
+  });
+</script>
+
     <script src="/js/app.js"></script>
 </body>
 

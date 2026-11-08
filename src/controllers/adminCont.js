@@ -86,6 +86,8 @@ module.exports = {
                 .sort({ type: 1, name: 1 })
                 .lean();
 
+                // console.log(categories)
+
             res.render("./adminViews/add_item", {
                 categories
             });
@@ -500,7 +502,10 @@ module.exports = {
             });
         }
 
-        const categoryExists = await Category.findOne({ _id: category, type: "product" });
+        const categoryExists = await Category.findOne({
+    _id: category,
+    type: /^product$/i
+});
 
         if (!categoryExists) {
             return res.status(400).json({
@@ -550,7 +555,7 @@ module.exports = {
             message: "Unable to add item. Please try again."
         });
     }
-},
+    },
 
    
 
@@ -567,15 +572,7 @@ module.exports = {
                     .lean()
             ]);
 
-            //         console.log("IMAGE URL:", products[0]?.images?.[0]?.url);
-
-            // console.log(
-            //     "IMAGE FILE EXISTS:",
-            //     fs.existsSync(
-            //         path.join(__dirname, "../public", products[0]?.images?.[0]?.url || "")
-            //     )
-            // );
-
+        
             return res.render("./adminViews/products", {
                 products,
                 categories
@@ -586,6 +583,41 @@ module.exports = {
             return res.status(500).send("Unable to load products.");
         }
     },
+
+    delete_item: async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid item." });
+        }
+
+        const item = await Item.findByIdAndDelete(id);
+
+        if (!item) {
+            return res.status(404).json({ success: false, message: "Item not found." });
+        }
+
+        // Remove images from Cloudinary. Old items saved before the switch
+        // have local /uploads paths, which don't exist in Cloudinary, so skip them.
+        const cloudIds = (item.images || [])
+            .filter((img) => img.url && img.url.includes("res.cloudinary.com"))
+            .map((img) => img.publicId);
+
+        if (cloudIds.length) {
+            await deleteFromCloud(cloudIds);
+        }
+
+        return res.json({ success: true, message: "Item deleted successfully." });
+
+    } catch (error) {
+        console.error("Delete item error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete item. Please try again."
+        });
+    }
+},
 
     get_edit_item: async (req, res) => {
         try {
@@ -629,7 +661,10 @@ module.exports = {
             return res.status(404).json({ success: false, message: "Item not found." });
         }
 
-        const categoryExists = await Category.findOne({ _id: category, type: "product" });
+        const categoryExists = await Category.findOne({
+    _id: category,
+    type: /^product$/i
+});
 
         if (!categoryExists) {
             return res.status(400).json({

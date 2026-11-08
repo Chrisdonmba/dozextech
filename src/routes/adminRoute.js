@@ -53,6 +53,8 @@ route.put("/update-item/:id", handleItemUpload, adminCont.update_item);
 // Products operations
 route.get("/products", adminCont.get_products);
 
+route.delete("/delete-item/:id", adminCont.delete_item);
+
 
 
 // WhatsApp number (only one allowed)
