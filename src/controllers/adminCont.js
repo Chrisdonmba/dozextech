@@ -69,16 +69,26 @@ const isValidPhone = (digits) => /^\d{10,15}$/.test(digits);
 
 module.exports = {
     get_dashboard: async (req, res) => {
+    try {
+        const [productCount, serviceCount, categoryCount] = await Promise.all([
+            Item.countDocuments(),
+            Service.countDocuments(),
+            Category.countDocuments()
+        ]);
 
-        try {
+        return res.render("./adminViews/home", {
+            stats: { productCount, serviceCount, categoryCount }
+        });
 
-            return res.render('./adminViews/home');
+    } catch (error) {
+        console.error("Load dashboard error:", error);
 
-        } catch (error) {
-
-        }
-
-    },
+        // Still show the page, with zeros
+        return res.render("./adminViews/home", {
+            stats: { productCount: 0, serviceCount: 0, categoryCount: 0 }
+        });
+    }
+},
 
     get_add_item: async (req, res) => {
         try {
