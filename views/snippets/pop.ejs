@@ -1,0 +1,138 @@
+<style>
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .popup-overlay.show { display: flex; animation: popFade .3s ease; }
+
+  .popup-box {
+    position: relative;
+    background: #fff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    font-family: Arial, Helvetica, sans-serif;
+    border-top: 5px solid #15803D;
+  }
+  .popup-box h3 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    color: #0b2a5b;
+  }
+  .popup-box p {
+    margin: 0 0 16px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #333;
+  }
+  .popup-box .popup-label {
+    display: block;
+    font-weight: bold;
+    color: #15803D;
+    margin-bottom: 4px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .popup-call {
+    display: inline-block;
+    background: #15803D;
+    color: #fff !important;
+    text-decoration: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  .popup-call:hover { background: #0a58ca; }
+  .popup-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #888;
+    cursor: pointer;
+  }
+  .popup-close:hover { color: #000; }
+
+  @keyframes popFade {
+    from { opacity: 0; transform: scale(.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+</style>
+
+
+
+<%
+  // Use the database value if the page was given one, otherwise the default number
+  var rawNumber = (typeof whatsappNumber !== 'undefined' && whatsappNumber)
+    ? String(whatsappNumber)
+    : '2348134760987';
+
+  var waDigits = rawNumber.replace(/\D/g, '');            // keep digits only
+  if (waDigits.startsWith('0')) waDigits = '234' + waDigits.slice(1);  // 0813... -> 234813...
+%>
+
+<!-- Popup -->
+<div class="popup-overlay" id="contactPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <div class="popup-box">
+    <button class="popup-close" id="popupClose" aria-label="Close">&times;</button>
+
+    <h3 id="popupTitle">Welcome to Dozex Global Technologies Ltd</h3>
+
+    <p>
+      <span class="popup-label">Visit Us</span>
+      Suite A16–17, Tech City Hub Plaza,<br>
+      No. 8 Adepele Street, Off Medical Road,<br>
+      Computer Village, Ikeja, Lagos State, Nigeria.
+    </p>
+
+    <p>
+      <span class="popup-label">Chat With Us On WhatsApp</span>
+      <a class="popup-call"
+         href="https://wa.me/<%= waDigits %>?text=<%= encodeURIComponent('Hello, I would like to make an enquiry.') %>"
+         target="_blank" rel="noopener">
+        +<%= waDigits %>
+      </a>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var popup = document.getElementById('contactPopup');
+    var closeBtn = document.getElementById('popupClose');
+
+    function closePopup() {
+      popup.classList.remove('show');
+      try { sessionStorage.setItem('popupSeen', '1'); } catch (e) {}
+    }
+
+    var seen = false;
+    try { seen = sessionStorage.getItem('popupSeen') === '1'; } catch (e) {}
+
+    if (!seen) {
+      setTimeout(function () { popup.classList.add('show'); }, 2000);
+    }
+
+    closeBtn.addEventListener('click', closePopup);
+    popup.addEventListener('click', function (e) {
+      if (e.target === popup) closePopup();   // click outside the box
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePopup();   // Esc key
+    });
+  })();
+</script>
