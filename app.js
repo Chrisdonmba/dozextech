@@ -2,12 +2,14 @@ const express = require('express');
 require('dotenv').config();
 
 const { dbConnection } = require('./src/config/dbConfig');
+const { decorate } = require('./src/config/socialIcons');
 const methodOverride = require("method-override");
 
 const pageRoute = require('./src/routes/pageRoute');
 const authRoute = require('./src/routes/authRoute');
 const adminRoute = require('./src/routes/adminRoute');
 const Whatsapp = require('./src/model/whatsapp'); // your real path
+const Social = require('./src/model/social')
 
 const cookieParser = require('cookie-parser');
 const path = require('path');
@@ -15,7 +17,7 @@ const path = require('path');
 const app = express();
 
 const port = process.env.APP_PORT || 9011;
-   
+
 app.use(methodOverride("_method"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -31,10 +33,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(async (req, res, next) => {
     try {
-        const whatsapp = await Whatsapp.findOne().lean();
+        const [whatsapp, socials] = await Promise.all([
+            Whatsapp.findOne().lean(),
+            Social.find().sort({ createdAt: 1 }).lean()
+        ]);
+
         res.locals.whatsappNumber = whatsapp ? whatsapp.phone : "";
+        res.locals.socialLinks = socials.map(decorate);
     } catch (error) {
         res.locals.whatsappNumber = "";
+        res.locals.socialLinks = [];
     }
     next();
 });

@@ -2,11 +2,20 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("fm");
 
+
+  // "90,000" or "90000.50" -> number, or NaN if invalid
+function parsePrice(value) {
+  const cleaned = String(value).replace(/[,\s₦]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return NaN;
+  return Number(cleaned);
+}
+
   if (!form) return;
 
   const nameInput = document.getElementById("n");
   const categoryInput = document.getElementById("c");
   const brandInput = document.getElementById("b");
+  const priceInput = document.getElementById("pr");
   const descriptionInput = document.getElementById("ds");
   const fileInput = document.getElementById("files");
   const previewContainer = document.getElementById("pv");
@@ -41,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
     notification.className = "";
     notification.style.display = "none";
   }
+
+  
 
   // Clear validation errors
   function clearErrors() {
@@ -145,6 +156,14 @@ document.addEventListener("DOMContentLoaded", () => {
       valid = false;
     }
 
+    // Validate price
+    const price = parsePrice(priceInput.value);
+
+    if (Number.isNaN(price)) {
+      showError(priceInput, "Enter a valid price, for example 90000.");
+      valid = false;
+    }
+
     // Validate description
     if (!descriptionInput.value.trim()) {
       showError(descriptionInput, "Enter a product description.");
@@ -171,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formData.append("name", nameInput.value.trim());
     formData.append("category", categoryInput.value);
     formData.append("brand", brandInput.value.trim());
+    formData.append("price", price);
     formData.append("description", descriptionInput.value.trim());
 
     selectedFiles.forEach(file => {

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('../snippets/heads.ejs') %>
+
+        <style>
+            .category-message {
+                padding: 12px 15px;
+                margin-bottom: 18px;
+                border-radius: 6px;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            .category-message.success {
+                display: block;
+                color: #166534;
+                background: #dcfce7;
+                border: 1px solid #86efac;
+            }
+
+            .category-message.error {
+                display: block;
+                color: #991b1b;
+                background: #fee2e2;
+                border: 1px solid #fca5a5;
+            }
+
+            .field .err {
+                display: none;
+                color: #dc2626;
+                font-size: 12px;
+                margin-top: 5px;
+            }
+
+            .field.has-error .err {
+                display: block;
+            }
+
+            .field.has-error input {
+                border-color: #dc2626;
+            }
+
+            [hidden] {
+                display: none !important;
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+        </style>
+</head>
+
+<body>
+
+    <!-- headers from ejs -->
+    <%- include('../snippets/header.ejs') %>
+
+
+        <aside class="side">
+            <%- include('../snippets/asidebar.ejs') %>
+
+        </aside>
+
+
+        <div class="scrim" id="scrim"></div>
+        <div class="toast" id="toast" role="status"></div>
+        <main>
+            <div class="ph">
+                <div>
+                    <h1>Edit Social Media Handle</h1>
+                    <p>Update your social media handle information</p>
+                </div>
+            </div>
+            <div class="grid split">
+
+                <form class="card" id="editSocialForm" novalidate data-id="<%= social._id %>">
+  <h2>Edit <%= label %> handle</h2>
+
+  <div id="editSocialMessage" class="service-message" role="alert" aria-live="polite"></div>
+
+  <div class="f" style="grid-template-columns:1fr">
+
+    <div>
+      <label for="sp">Platform</label>
+      <select id="sp" disabled>
+        <option><%= label %></option>
+      </select>
+    </div>
+
+    <div data-f>
+      <label for="sh">Handle or link</label>
+      <input id="sh" type="text" required maxlength="200" value="<%= social.handle %>">
+      <div class="err"></div>
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/admin/social">Cancel</a>
+    <button class="btn p" type="submit" id="saveSocialBtn">Save changes</button>
+  </div>
+</form>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("editSocialForm");
+    const handleInput = document.getElementById("sh");
+    const button = document.getElementById("saveSocialBtn");
+    const message = document.getElementById("editSocialMessage");
+
+    let busy = false;
+    let messageTimer;
+
+    function showMessage(text, type = "error") {
+      clearTimeout(messageTimer);
+      message.className = `service-message ${type} show`;
+      message.innerHTML = "";
+
+      const icon = document.createElement("span");
+      icon.className = "sm-icon";
+      icon.textContent = type === "success" ? "✓" : "!";
+
+      const label = document.createElement("span");
+      label.textContent = text;
+
+      message.append(icon, label);
+      message.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearErrors() {
+      message.className = "service-message";
+      message.textContent = "";
+      const field = handleInput.closest("[data-f]");
+      field.classList.remove("invalid");
+      field.querySelector(".err").textContent = "";
+    }
+
+    function fieldError(text) {
+      const field = handleInput.closest("[data-f]");
+      field.classList.add("invalid");
+      field.querySelector(".err").textContent = text;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy) return;
+
+      clearErrors();
+
+      const handle = handleInput.value.trim();
+
+      if (!handle) {
+        fieldError("Enter a handle or link.");
+        showMessage("Please correct the highlighted field.");
+        return;
+      }
+
+      busy = true;
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        const response = await fetch(`/admin/update-social/${form.dataset.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ handle })
+        });
+
+        const type = response.headers.get("content-type") || "";
+        if (!type.includes("application/json")) {
+          throw new Error(
+            response.redirected
+              ? "Your session may have expired. Please sign in again."
+              : "Unexpected server response. Please try again."
+          );
+        }
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to update handle.");
+        }
+
+        showMessage(result.message, "success");
+        button.textContent = "Saved";
+        setTimeout(() => (window.location.href = "/admin/social"), 1500);
+
+      } catch (error) {
+        showMessage(error.message);
+        busy = false;
+        button.disabled = false;
+        button.textContent = "Save changes";
+      }
+    });
+  });
+</script>
+            </div>
+
+
+        </main>
+
+        <script src="/js/app.js"></script>
+        <!-- <script src="/formHandler/category.js"></script> -->
+</body>
+
+</html>

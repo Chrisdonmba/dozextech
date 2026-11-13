@@ -23,6 +23,13 @@ const itemSchema = new mongoose.Schema(
       default: ""
     },
 
+    price: {
+      type: Number,
+      required: [true, "Price is required"],
+      min: [0, "Price cannot be negative"],
+      max: [1000000000, "Price is too large"]
+    },
+
     description: {
       type: String,
       required: [true, "Description is required"],

@@ -7,6 +7,7 @@
     const nameInput = document.getElementById("n");
     const categoryInput = document.getElementById("c");
     const brandInput = document.getElementById("b");
+    const priceInput = document.getElementById("pr");
     const descriptionInput = document.getElementById("ds");
     const fileInput = document.getElementById("files");
     const previewContainer = document.getElementById("pv");
@@ -19,6 +20,44 @@
 
     const keptCount = () =>
       document.querySelectorAll("#existing .eimg:not(.removed)").length;
+
+    // "90,000" or "90000.50" -> number, or NaN if invalid
+    function parsePrice(value) {
+      const cleaned = String(value).replace(/[,\s₦]/g, "");
+      if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return NaN;
+      return Number(cleaned);
+    }
+
+    // Resizes an image to max 1600px and converts it to JPEG
+    function compressImage(file, maxSize = 1600, quality = 0.8) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return resolve(file);
+              const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+              resolve(new File([blob], name, { type: "image/jpeg" }));
+            },
+            "image/jpeg",
+            quality
+          );
+        };
+
+        img.onerror = () => resolve(file);
+        img.src = url;
+      });
+    }
 
     function showNotification(message, type = "error") {
       notification.className = `form-notification ${type}`;
@@ -124,6 +163,13 @@
         valid = false;
       }
 
+      const price = parsePrice(priceInput.value);
+
+      if (Number.isNaN(price)) {
+        showError(priceInput, "Enter a valid price, for example 90000.");
+        valid = false;
+      }
+
       if (!descriptionInput.value.trim()) {
         showError(descriptionInput, "Enter a product description.");
         valid = false;
@@ -147,20 +193,30 @@
         return;
       }
 
-      const formData = new FormData();
-      formData.append("name", nameInput.value.trim());
-      formData.append("category", categoryInput.value);
-      formData.append("brand", brandInput.value.trim());
-      formData.append("description", descriptionInput.value.trim());
-
-      removedIds.forEach(id => formData.append("removeImages", id));
-      selectedFiles.forEach(file => formData.append("images", file));
-
       isSubmitting = true;
       saveButton.disabled = true;
-      saveButton.textContent = "Saving changes...";
 
       try {
+        const formData = new FormData();
+        formData.append("name", nameInput.value.trim());
+        formData.append("category", categoryInput.value);
+        formData.append("brand", brandInput.value.trim());
+        formData.append("price", price);
+        formData.append("description", descriptionInput.value.trim());
+
+        removedIds.forEach(id => formData.append("removeImages", id));
+
+        if (selectedFiles.length) {
+          saveButton.textContent = "Preparing images...";
+
+          for (const file of selectedFiles) {
+            const compressed = await compressImage(file);
+            formData.append("images", compressed);
+          }
+        }
+
+        saveButton.textContent = "Saving changes...";
+
         const response = await fetch(`/admin/update-item/${itemId}`, {
           method: "PUT",
           body: formData

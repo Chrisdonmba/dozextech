@@ -64,6 +64,14 @@ route.put("/whatsapp", adminCont.update_whatsapp);
 route.delete("/whatsapp", adminCont.delete_whatsapp);
 
 
+// Social media handles
+route.get("/social", adminCont.get_social);
+route.post("/add-social", adminCont.add_social);
+route.get("/edit-social/:id", adminCont.get_edit_social);
+route.put("/update-social/:id", adminCont.update_social);
+route.delete("/delete-social/:id", adminCont.delete_social);
+
+
 
 route.get("/logout", adminCont.adminLogout);
 module.exports = route;

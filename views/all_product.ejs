@@ -223,17 +223,22 @@
                                                 <% } %>
 
                                                     <div class="jm-card-price">
-                                                        <a href="/all/<%= product._id %>"><strong>View
-                                                                Product</strong></a>
+                                                        <% if (product.price !=null) { %>
+                                                            <strong>₦<%= Number(product.price).toLocaleString("en-NG")
+                                                                    %></strong><br>
+                                                            <% } %>
+                                                                <a href="/all/<%= product._id %>"><strong>View
+                                                                        Product</strong></a>
                                                     </div>
 
                                                     <% if (whatsappNumber) { %>
-  <a href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hello, I would like a quote for: ' + product.name) %>"
-     target="_blank" rel="noopener noreferrer"
-     class="btn btn-primary btn-sm">Ask for Quote</a>
-<% } else { %>
-  <a href="/shop/<%= product._id %>" class="btn btn-primary btn-sm">Ask for Quote</a>
-<% } %>
+                                                        <a href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hello, I would like a quote for: ' + product.name + (product.price != null ? ' (₦' + Number(product.price).toLocaleString('en-NG') + ')' : '')) %>"
+                                                            target="_blank" rel="noopener noreferrer"
+                                                            class="btn btn-primary btn-sm">Ask for Quote</a>
+                                                        <% } else { %>
+                                                            <a href="/all/<%= product._id %>"
+                                                                class="btn btn-primary btn-sm">Ask for Quote</a>
+                                                            <% } %>
                                         </div>
                                     </div>
                                     <% }) %>
@@ -270,7 +275,7 @@
         </footer>
 
         <!-- <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script> -->
-        <script src="/assets/js/main.js"></script>
+        <script src="/assets/js/mainf46b.js"></script>
 </body>
 
 </html>

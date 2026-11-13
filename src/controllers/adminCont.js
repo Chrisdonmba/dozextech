@@ -7,6 +7,7 @@ const Item = require("../model/item");
 const Category = require("../model/category");
 const Service = require("../model/service");
 const Whatsapp = require("../model/whatsapp");
+const Social = require("../model/social");
 const { uploadToCloud, deleteFromCloud } = require("../middleware/uploadItem");
 
 // Removes files multer already saved when the request fails
@@ -67,28 +68,62 @@ const normalizePhone = (value) => {
 
 const isValidPhone = (digits) => /^\d{10,15}$/.test(digits);
 
+// Turns "@dozextech" or "https://instagram.com/dozextech" into { handle, url }
+// Returns { error } when the input is not usable
+const buildSocial = (platform, input) => {
+    const config = Social.PLATFORMS[platform];
+    if (!config) return { error: "Choose a valid platform." };
+
+    const value = String(input || "").trim();
+    if (!value) return { error: "Enter a handle or link." };
+
+    // Full link: must be a real http(s) address
+    if (/^https?:\/\//i.test(value)) {
+        try {
+            const parsed = new URL(value);
+            if (!["http:", "https:"].includes(parsed.protocol)) {
+                return { error: "Enter a valid link." };
+            }
+            return { handle: value, url: parsed.href };
+        } catch (e) {
+            return { error: "Enter a valid link." };
+        }
+    }
+
+    // Handle: letters, numbers, dot, underscore, hyphen
+    const username = value.replace(/^@/, "");
+    if (!/^[A-Za-z0-9._-]{1,60}$/.test(username)) {
+        return { error: "A handle can only contain letters, numbers, dots, underscores and hyphens." };
+    }
+
+    return { handle: "@" + username, url: config.base + username };
+};
+
+const platformList = () =>
+    Object.entries(Social.PLATFORMS).map(([key, p]) => ({ key, label: p.label }));
+
 module.exports = {
     get_dashboard: async (req, res) => {
-    try {
-        const [productCount, serviceCount, categoryCount] = await Promise.all([
-            Item.countDocuments(),
-            Service.countDocuments(),
-            Category.countDocuments()
-        ]);
+        try {
+            const [productCount, serviceCount, categoryCount] = await Promise.all([
+                Item.countDocuments(),
+                Service.countDocuments(),
+                Category.countDocuments()
+            ]);
 
-        return res.render("./adminViews/home", {
-            stats: { productCount, serviceCount, categoryCount }
-        });
+            return res.render("./adminViews/home", {
+                stats: { productCount, serviceCount, categoryCount }
+            });
 
-    } catch (error) {
-        console.error("Load dashboard error:", error);
+        } catch (error) {
+            console.error("Load dashboard error:", error);
 
-        // Still show the page, with zeros
-        return res.render("./adminViews/home", {
-            stats: { productCount: 0, serviceCount: 0, categoryCount: 0 }
-        });
-    }
-},
+            // Still show the page, with zeros
+            return res.render("./adminViews/home", {
+                stats: { productCount: 0, serviceCount: 0, categoryCount: 0 }
+            });
+        }
+    },
 
     get_add_item: async (req, res) => {
         try {
@@ -96,7 +131,7 @@ module.exports = {
                 .sort({ type: 1, name: 1 })
                 .lean();
 
-                // console.log(categories)
+            // console.log(categories)
 
             res.render("./adminViews/add_item", {
                 categories
@@ -493,81 +528,94 @@ module.exports = {
 
 
     add_item: async (req, res) => {
-    let images = [];
+        let images = [];
 
-    try {
-        const { name, category, brand, description } = req.body;
+        try {
+            const { name, category, brand, description } = req.body;
 
-        if (!name || !category || !description) {
-            return res.status(400).json({
+            // Accept "90,000" as well as "90000"
+            const price = Number(String(req.body.price ?? "").replace(/[,\s₦]/g, ""));
+
+            if (!name || !category || !description) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please fill in all required fields."
+                });
+            }
+
+
+            if (!Number.isFinite(price) || price < 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter a valid price."
+                });
+            }
+
+
+            if (!req.files || req.files.length < 1 || req.files.length > 4) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please upload 1 to 4 images."
+                });
+            }
+
+            const categoryExists = await Category.findOne({
+                _id: category,
+                type: /^product$/i
+            });
+
+            if (!categoryExists) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Selected category does not exist."
+                });
+            }
+
+            // Upload only after all checks pass
+            images = await uploadToCloud(req.files);
+
+            const newItem = new Item({
+                name,
+                category,
+                brand: brand || "",
+                price,
+                description,
+                images,
+                createdBy: req.admin?._id || req.admin?.id
+            });
+
+            await newItem.save();
+
+            return res.status(201).json({
+                success: true,
+                message: "Item added successfully!",
+                item: newItem
+            });
+
+        } catch (error) {
+            console.error("Add item error:", error);
+
+            // Saving failed: remove what was already uploaded
+            if (images.length) {
+                await deleteFromCloud(images.map((img) => img.publicId));
+            }
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            if (error.name === "CastError") {
+                return res.status(400).json({ success: false, message: "Invalid category selected." });
+            }
+
+            return res.status(500).json({
                 success: false,
-                message: "Please fill in all required fields."
+                message: "Unable to add item. Please try again."
             });
         }
-
-        if (!req.files || req.files.length < 1 || req.files.length > 4) {
-            return res.status(400).json({
-                success: false,
-                message: "Please upload 1 to 4 images."
-            });
-        }
-
-        const categoryExists = await Category.findOne({
-    _id: category,
-    type: /^product$/i
-});
-
-        if (!categoryExists) {
-            return res.status(400).json({
-                success: false,
-                message: "Selected category does not exist."
-            });
-        }
-
-        // Upload only after all checks pass
-        images = await uploadToCloud(req.files);
-
-        const newItem = new Item({
-            name,
-            category,
-            brand: brand || "",
-            description,
-            images,
-            createdBy: req.admin?._id || req.admin?.id
-        });
-
-        await newItem.save();
-
-        return res.status(201).json({
-            success: true,
-            message: "Item added successfully!",
-            item: newItem
-        });
-
-    } catch (error) {
-        console.error("Add item error:", error);
-
-        // Saving failed: remove what was already uploaded
-        if (images.length) {
-            await deleteFromCloud(images.map((img) => img.publicId));
-        }
-
-        if (error.name === "ValidationError") {
-            return res.status(400).json({ success: false, message: error.message });
-        }
-
-        if (error.name === "CastError") {
-            return res.status(400).json({ success: false, message: "Invalid category selected." });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: "Unable to add item. Please try again."
-        });
-    }
     },
 
-   
+
 
     get_products: async (req, res) => {
         try {
@@ -582,7 +630,7 @@ module.exports = {
                     .lean()
             ]);
 
-        
+
             return res.render("./adminViews/products", {
                 products,
                 categories
@@ -595,39 +643,39 @@ module.exports = {
     },
 
     delete_item: async (req, res) => {
-    try {
-        const { id } = req.params;
+        try {
+            const { id } = req.params;
 
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid item." });
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(400).json({ success: false, message: "Invalid item." });
+            }
+
+            const item = await Item.findByIdAndDelete(id);
+
+            if (!item) {
+                return res.status(404).json({ success: false, message: "Item not found." });
+            }
+
+            // Remove images from Cloudinary. Old items saved before the switch
+            // have local /uploads paths, which don't exist in Cloudinary, so skip them.
+            const cloudIds = (item.images || [])
+                .filter((img) => img.url && img.url.includes("res.cloudinary.com"))
+                .map((img) => img.publicId);
+
+            if (cloudIds.length) {
+                await deleteFromCloud(cloudIds);
+            }
+
+            return res.json({ success: true, message: "Item deleted successfully." });
+
+        } catch (error) {
+            console.error("Delete item error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete item. Please try again."
+            });
         }
-
-        const item = await Item.findByIdAndDelete(id);
-
-        if (!item) {
-            return res.status(404).json({ success: false, message: "Item not found." });
-        }
-
-        // Remove images from Cloudinary. Old items saved before the switch
-        // have local /uploads paths, which don't exist in Cloudinary, so skip them.
-        const cloudIds = (item.images || [])
-            .filter((img) => img.url && img.url.includes("res.cloudinary.com"))
-            .map((img) => img.publicId);
-
-        if (cloudIds.length) {
-            await deleteFromCloud(cloudIds);
-        }
-
-        return res.json({ success: true, message: "Item deleted successfully." });
-
-    } catch (error) {
-        console.error("Delete item error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to delete item. Please try again."
-        });
-    }
-},
+    },
 
     get_edit_item: async (req, res) => {
         try {
@@ -649,142 +697,292 @@ module.exports = {
     },
 
     update_item: async (req, res) => {
-    const newFiles = req.files || [];
-    let addedImages = [];
+        const newFiles = req.files || [];
+        let addedImages = [];
 
-    try {
-        const { name, category, brand, description } = req.body;
+        try {
+            const { name, category, brand, description } = req.body;
 
-        let removeImages = req.body.removeImages || [];
-        if (!Array.isArray(removeImages)) removeImages = [removeImages];
+            // Accept "90,000" as well as "90000"
+            const price = Number(String(req.body.price ?? "").replace(/[,\s₦]/g, ""));
 
-        if (!name || !category || !description) {
-            return res.status(400).json({
+            let removeImages = req.body.removeImages || [];
+            if (!Array.isArray(removeImages)) removeImages = [removeImages];
+
+            if (!name || !category || !description) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please fill in all required fields."
+                });
+            }
+
+            if (req.body.price === undefined || String(req.body.price).trim() === "" ||
+                !Number.isFinite(price) || price < 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter a valid price."
+                });
+            }
+
+            const item = await Item.findById(req.params.id);
+
+            if (!item) {
+                return res.status(404).json({ success: false, message: "Item not found." });
+            }
+
+            const categoryExists = await Category.findOne({
+                _id: category,
+                type: /^product$/i
+            });
+
+            if (!categoryExists) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Selected category does not exist."
+                });
+            }
+
+            const keptImages = item.images.filter((img) => !removeImages.includes(img.publicId));
+            const removedImages = item.images.filter((img) => removeImages.includes(img.publicId));
+
+            // Check the total before uploading anything
+            if (keptImages.length + newFiles.length < 1 || keptImages.length + newFiles.length > 4) {
+                return res.status(400).json({
+                    success: false,
+                    message: "An item must have between 1 and 4 images."
+                });
+            }
+
+            addedImages = await uploadToCloud(newFiles);
+
+            item.name = name;
+            item.category = category;
+            item.brand = brand || "";
+            item.price = price;
+            item.description = description;
+            item.images = [...keptImages, ...addedImages];
+            item.updatedBy = req.admin?._id || req.admin?.id;
+
+            await item.save();
+
+            // Delete old images only after the database update succeeded
+            await deleteFromCloud(removedImages.map((img) => img.publicId));
+
+            return res.json({
+                success: true,
+                message: "Item updated successfully!",
+                item
+            });
+
+        } catch (error) {
+            console.error("Update item error:", error);
+
+            if (addedImages.length) {
+                await deleteFromCloud(addedImages.map((img) => img.publicId));
+            }
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            if (error.name === "CastError") {
+                return res.status(400).json({ success: false, message: "Invalid item or category." });
+            }
+
+            return res.status(500).json({
                 success: false,
-                message: "Please fill in all required fields."
+                message: "Unable to update item. Please try again."
             });
         }
-
-        const item = await Item.findById(req.params.id);
-
-        if (!item) {
-            return res.status(404).json({ success: false, message: "Item not found." });
-        }
-
-        const categoryExists = await Category.findOne({
-    _id: category,
-    type: /^product$/i
-});
-
-        if (!categoryExists) {
-            return res.status(400).json({
-                success: false,
-                message: "Selected category does not exist."
-            });
-        }
-
-        const keptImages = item.images.filter((img) => !removeImages.includes(img.publicId));
-        const removedImages = item.images.filter((img) => removeImages.includes(img.publicId));
-
-        // Check the total before uploading anything
-        if (keptImages.length + newFiles.length < 1 || keptImages.length + newFiles.length > 4) {
-            return res.status(400).json({
-                success: false,
-                message: "An item must have between 1 and 4 images."
-            });
-        }
-
-        addedImages = await uploadToCloud(newFiles);
-
-        item.name = name;
-        item.category = category;
-        item.brand = brand || "";
-        item.description = description;
-        item.images = [...keptImages, ...addedImages];
-        item.updatedBy = req.admin?._id || req.admin?.id;
-
-        await item.save();
-
-        // Delete old images only after the database update succeeded
-        await deleteFromCloud(removedImages.map((img) => img.publicId));
-
-        return res.json({
-            success: true,
-            message: "Item updated successfully!",
-            item
-        });
-
-    } catch (error) {
-        console.error("Update item error:", error);
-
-        if (addedImages.length) {
-            await deleteFromCloud(addedImages.map((img) => img.publicId));
-        }
-
-        if (error.name === "ValidationError") {
-            return res.status(400).json({ success: false, message: error.message });
-        }
-
-        if (error.name === "CastError") {
-            return res.status(400).json({ success: false, message: "Invalid item or category." });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: "Unable to update item. Please try again."
-        });
-    }
-},
+    },
 
 
     get_whatsapp: async (req, res) => {
+        try {
+            const whatsapp = await Whatsapp.findOne().lean();
+            return res.render("./adminViews/whatsapp", { whatsapp });
+        } catch (error) {
+            console.error("Load WhatsApp error:", error);
+            return res.status(500).send("Unable to load WhatsApp number.");
+        }
+    },
+
+    add_whatsapp: async (req, res) => {
+        try {
+            const phone = normalizePhone(req.body.phone);
+
+            if (!isValidPhone(phone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter a valid phone number, for example 08063845161."
+                });
+            }
+
+            const existing = await Whatsapp.findOne();
+            if (existing) {
+                return res.status(409).json({
+                    success: false,
+                    message: "A WhatsApp number already exists. Edit or delete it instead."
+                });
+            }
+
+            const whatsapp = await Whatsapp.create({
+                phone,
+                updatedBy: req.admin?._id || req.admin?.id
+            });
+
+            return res.status(201).json({
+                success: true,
+                message: "WhatsApp number added successfully!",
+                whatsapp
+            });
+
+        } catch (error) {
+            console.error("Add WhatsApp error:", error);
+
+            // Two requests at the same moment: the unique index stops the second
+            if (error.code === 11000) {
+                return res.status(409).json({
+                    success: false,
+                    message: "A WhatsApp number already exists. Edit or delete it instead."
+                });
+            }
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to add number. Please try again."
+            });
+        }
+    },
+
+    update_whatsapp: async (req, res) => {
+        try {
+            const phone = normalizePhone(req.body.phone);
+
+            if (!isValidPhone(phone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter a valid phone number, for example 08063845161."
+                });
+            }
+
+            const whatsapp = await Whatsapp.findOne();
+            if (!whatsapp) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No WhatsApp number found. Add one first."
+                });
+            }
+
+            whatsapp.phone = phone;
+            whatsapp.updatedBy = req.admin?._id || req.admin?.id;
+            await whatsapp.save();
+
+            return res.json({
+                success: true,
+                message: "WhatsApp number updated successfully!",
+                whatsapp
+            });
+
+        } catch (error) {
+            console.error("Update WhatsApp error:", error);
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update number. Please try again."
+            });
+        }
+    },
+
+    delete_whatsapp: async (req, res) => {
+        try {
+            const deleted = await Whatsapp.findOneAndDelete();
+
+            if (!deleted) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No WhatsApp number to delete."
+                });
+            }
+
+            return res.json({
+                success: true,
+                message: "WhatsApp number deleted successfully."
+            });
+
+        } catch (error) {
+            console.error("Delete WhatsApp error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete number. Please try again."
+            });
+        }
+    },
+
+    get_social: async (req, res) => {
     try {
-        const whatsapp = await Whatsapp.findOne().lean();
-        return res.render("./adminViews/whatsapp", { whatsapp });
+        const socials = await Social.find().sort({ createdAt: 1 }).lean();
+        const used = socials.map((s) => s.platform);
+
+        return res.render("./adminViews/social", {
+            socials,
+            platforms: platformList(),
+            used,
+            labels: Object.fromEntries(
+                Object.entries(Social.PLATFORMS).map(([k, p]) => [k, p.label])
+            )
+        });
     } catch (error) {
-        console.error("Load WhatsApp error:", error);
-        return res.status(500).send("Unable to load WhatsApp number.");
+        console.error("Load social error:", error);
+        return res.status(500).send("Unable to load social media handles.");
     }
 },
 
-add_whatsapp: async (req, res) => {
+add_social: async (req, res) => {
     try {
-        const phone = normalizePhone(req.body.phone);
+        const platform = String(req.body.platform || "").toLowerCase();
+        const built = buildSocial(platform, req.body.handle);
 
-        if (!isValidPhone(phone)) {
-            return res.status(400).json({
-                success: false,
-                message: "Enter a valid phone number, for example 08063845161."
-            });
+        if (built.error) {
+            return res.status(400).json({ success: false, message: built.error });
         }
 
-        const existing = await Whatsapp.findOne();
-        if (existing) {
+        const exists = await Social.findOne({ platform });
+        if (exists) {
             return res.status(409).json({
                 success: false,
-                message: "A WhatsApp number already exists. Edit or delete it instead."
+                message: `${Social.PLATFORMS[platform].label} has already been added. Edit it instead.`
             });
         }
 
-        const whatsapp = await Whatsapp.create({
-            phone,
+        const social = await Social.create({
+            platform,
+            handle: built.handle,
+            url: built.url,
             updatedBy: req.admin?._id || req.admin?.id
         });
 
         return res.status(201).json({
             success: true,
-            message: "WhatsApp number added successfully!",
-            whatsapp
+            message: "Social media handle added successfully!",
+            social
         });
 
     } catch (error) {
-        console.error("Add WhatsApp error:", error);
+        console.error("Add social error:", error);
 
-        // Two requests at the same moment: the unique index stops the second
         if (error.code === 11000) {
             return res.status(409).json({
                 success: false,
-                message: "A WhatsApp number already exists. Edit or delete it instead."
+                message: "This platform has already been added. Edit it instead."
             });
         }
 
@@ -794,42 +992,63 @@ add_whatsapp: async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Unable to add number. Please try again."
+            message: "Unable to add handle. Please try again."
         });
     }
 },
 
-update_whatsapp: async (req, res) => {
+get_edit_social: async (req, res) => {
     try {
-        const phone = normalizePhone(req.body.phone);
-
-        if (!isValidPhone(phone)) {
-            return res.status(400).json({
-                success: false,
-                message: "Enter a valid phone number, for example 08063845161."
-            });
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.redirect("/admin/social");
         }
 
-        const whatsapp = await Whatsapp.findOne();
-        if (!whatsapp) {
-            return res.status(404).json({
-                success: false,
-                message: "No WhatsApp number found. Add one first."
-            });
-        }
+        const social = await Social.findById(req.params.id).lean();
+        if (!social) return res.redirect("/admin/social");
 
-        whatsapp.phone = phone;
-        whatsapp.updatedBy = req.admin?._id || req.admin?.id;
-        await whatsapp.save();
-
-        return res.json({
-            success: true,
-            message: "WhatsApp number updated successfully!",
-            whatsapp
+        return res.render("./adminViews/edit_social", {
+            social,
+            label: Social.PLATFORMS[social.platform]?.label || social.platform
         });
 
     } catch (error) {
-        console.error("Update WhatsApp error:", error);
+        console.error("Load social error:", error);
+        return res.redirect("/admin/social");
+    }
+},
+
+update_social: async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid handle." });
+        }
+
+        const social = await Social.findById(id);
+        if (!social) {
+            return res.status(404).json({ success: false, message: "Handle not found." });
+        }
+
+        // The platform cannot be changed, only the handle or link
+        const built = buildSocial(social.platform, req.body.handle);
+        if (built.error) {
+            return res.status(400).json({ success: false, message: built.error });
+        }
+
+        social.handle = built.handle;
+        social.url = built.url;
+        social.updatedBy = req.admin?._id || req.admin?.id;
+        await social.save();
+
+        return res.json({
+            success: true,
+            message: "Social media handle updated successfully!",
+            social
+        });
+
+    } catch (error) {
+        console.error("Update social error:", error);
 
         if (error.name === "ValidationError") {
             return res.status(400).json({ success: false, message: error.message });
@@ -837,32 +1056,31 @@ update_whatsapp: async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Unable to update number. Please try again."
+            message: "Unable to update handle. Please try again."
         });
     }
 },
 
-delete_whatsapp: async (req, res) => {
+delete_social: async (req, res) => {
     try {
-        const deleted = await Whatsapp.findOneAndDelete();
+        const { id } = req.params;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid handle." });
+        }
+
+        const deleted = await Social.findByIdAndDelete(id);
         if (!deleted) {
-            return res.status(404).json({
-                success: false,
-                message: "No WhatsApp number to delete."
-            });
+            return res.status(404).json({ success: false, message: "Handle not found." });
         }
 
-        return res.json({
-            success: true,
-            message: "WhatsApp number deleted successfully."
-        });
+        return res.json({ success: true, message: "Social media handle deleted." });
 
     } catch (error) {
-        console.error("Delete WhatsApp error:", error);
+        console.error("Delete social error:", error);
         return res.status(500).json({
             success: false,
-            message: "Unable to delete number. Please try again."
+            message: "Unable to delete handle. Please try again."
         });
     }
 },
