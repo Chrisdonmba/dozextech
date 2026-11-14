@@ -533,8 +533,20 @@ module.exports = {
         try {
             const { name, category, brand, description } = req.body;
 
-            // Accept "90,000" as well as "90000"
-            const price = Number(String(req.body.price ?? "").replace(/[,\s₦]/g, ""));
+            // Optional price: empty means "no price". Accepts "90,000" as well as "90000"
+            const rawPrice = String(req.body.price ?? "").replace(/[,\s₦]/g, "");
+            let price = null;
+
+            if (rawPrice !== "") {
+                price = Number(rawPrice);
+
+                if (!Number.isFinite(price) || price < 0) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Enter a valid price."
+                    });
+                }
+            }
 
             if (!name || !category || !description) {
                 return res.status(400).json({
@@ -542,15 +554,6 @@ module.exports = {
                     message: "Please fill in all required fields."
                 });
             }
-
-
-            if (!Number.isFinite(price) || price < 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Enter a valid price."
-                });
-            }
-
 
             if (!req.files || req.files.length < 1 || req.files.length > 4) {
                 return res.status(400).json({
@@ -703,8 +706,20 @@ module.exports = {
         try {
             const { name, category, brand, description } = req.body;
 
-            // Accept "90,000" as well as "90000"
-            const price = Number(String(req.body.price ?? "").replace(/[,\s₦]/g, ""));
+            // Optional price: empty means "no price". Accepts "90,000" as well as "90000"
+            const rawPrice = String(req.body.price ?? "").replace(/[,\s₦]/g, "");
+            let price = null;
+
+            if (rawPrice !== "") {
+                price = Number(rawPrice);
+
+                if (!Number.isFinite(price) || price < 0) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Enter a valid price."
+                    });
+                }
+            }
 
             let removeImages = req.body.removeImages || [];
             if (!Array.isArray(removeImages)) removeImages = [removeImages];
@@ -713,14 +728,6 @@ module.exports = {
                 return res.status(400).json({
                     success: false,
                     message: "Please fill in all required fields."
-                });
-            }
-
-            if (req.body.price === undefined || String(req.body.price).trim() === "" ||
-                !Number.isFinite(price) || price < 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Enter a valid price."
                 });
             }
 
@@ -758,7 +765,7 @@ module.exports = {
             item.name = name;
             item.category = category;
             item.brand = brand || "";
-            item.price = price;
+            item.price = price; // null when left empty
             item.description = description;
             item.images = [...keptImages, ...addedImages];
             item.updatedBy = req.admin?._id || req.admin?.id;
@@ -928,162 +935,162 @@ module.exports = {
     },
 
     get_social: async (req, res) => {
-    try {
-        const socials = await Social.find().sort({ createdAt: 1 }).lean();
-        const used = socials.map((s) => s.platform);
+        try {
+            const socials = await Social.find().sort({ createdAt: 1 }).lean();
+            const used = socials.map((s) => s.platform);
 
-        return res.render("./adminViews/social", {
-            socials,
-            platforms: platformList(),
-            used,
-            labels: Object.fromEntries(
-                Object.entries(Social.PLATFORMS).map(([k, p]) => [k, p.label])
-            )
-        });
-    } catch (error) {
-        console.error("Load social error:", error);
-        return res.status(500).send("Unable to load social media handles.");
-    }
-},
-
-add_social: async (req, res) => {
-    try {
-        const platform = String(req.body.platform || "").toLowerCase();
-        const built = buildSocial(platform, req.body.handle);
-
-        if (built.error) {
-            return res.status(400).json({ success: false, message: built.error });
+            return res.render("./adminViews/social", {
+                socials,
+                platforms: platformList(),
+                used,
+                labels: Object.fromEntries(
+                    Object.entries(Social.PLATFORMS).map(([k, p]) => [k, p.label])
+                )
+            });
+        } catch (error) {
+            console.error("Load social error:", error);
+            return res.status(500).send("Unable to load social media handles.");
         }
+    },
 
-        const exists = await Social.findOne({ platform });
-        if (exists) {
-            return res.status(409).json({
+    add_social: async (req, res) => {
+        try {
+            const platform = String(req.body.platform || "").toLowerCase();
+            const built = buildSocial(platform, req.body.handle);
+
+            if (built.error) {
+                return res.status(400).json({ success: false, message: built.error });
+            }
+
+            const exists = await Social.findOne({ platform });
+            if (exists) {
+                return res.status(409).json({
+                    success: false,
+                    message: `${Social.PLATFORMS[platform].label} has already been added. Edit it instead.`
+                });
+            }
+
+            const social = await Social.create({
+                platform,
+                handle: built.handle,
+                url: built.url,
+                updatedBy: req.admin?._id || req.admin?.id
+            });
+
+            return res.status(201).json({
+                success: true,
+                message: "Social media handle added successfully!",
+                social
+            });
+
+        } catch (error) {
+            console.error("Add social error:", error);
+
+            if (error.code === 11000) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This platform has already been added. Edit it instead."
+                });
+            }
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            return res.status(500).json({
                 success: false,
-                message: `${Social.PLATFORMS[platform].label} has already been added. Edit it instead.`
+                message: "Unable to add handle. Please try again."
             });
         }
+    },
 
-        const social = await Social.create({
-            platform,
-            handle: built.handle,
-            url: built.url,
-            updatedBy: req.admin?._id || req.admin?.id
-        });
+    get_edit_social: async (req, res) => {
+        try {
+            if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+                return res.redirect("/admin/social");
+            }
 
-        return res.status(201).json({
-            success: true,
-            message: "Social media handle added successfully!",
-            social
-        });
+            const social = await Social.findById(req.params.id).lean();
+            if (!social) return res.redirect("/admin/social");
 
-    } catch (error) {
-        console.error("Add social error:", error);
-
-        if (error.code === 11000) {
-            return res.status(409).json({
-                success: false,
-                message: "This platform has already been added. Edit it instead."
+            return res.render("./adminViews/edit_social", {
+                social,
+                label: Social.PLATFORMS[social.platform]?.label || social.platform
             });
-        }
 
-        if (error.name === "ValidationError") {
-            return res.status(400).json({ success: false, message: error.message });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: "Unable to add handle. Please try again."
-        });
-    }
-},
-
-get_edit_social: async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        } catch (error) {
+            console.error("Load social error:", error);
             return res.redirect("/admin/social");
         }
+    },
 
-        const social = await Social.findById(req.params.id).lean();
-        if (!social) return res.redirect("/admin/social");
+    update_social: async (req, res) => {
+        try {
+            const { id } = req.params;
 
-        return res.render("./adminViews/edit_social", {
-            social,
-            label: Social.PLATFORMS[social.platform]?.label || social.platform
-        });
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(400).json({ success: false, message: "Invalid handle." });
+            }
 
-    } catch (error) {
-        console.error("Load social error:", error);
-        return res.redirect("/admin/social");
-    }
-},
+            const social = await Social.findById(id);
+            if (!social) {
+                return res.status(404).json({ success: false, message: "Handle not found." });
+            }
 
-update_social: async (req, res) => {
-    try {
-        const { id } = req.params;
+            // The platform cannot be changed, only the handle or link
+            const built = buildSocial(social.platform, req.body.handle);
+            if (built.error) {
+                return res.status(400).json({ success: false, message: built.error });
+            }
 
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid handle." });
+            social.handle = built.handle;
+            social.url = built.url;
+            social.updatedBy = req.admin?._id || req.admin?.id;
+            await social.save();
+
+            return res.json({
+                success: true,
+                message: "Social media handle updated successfully!",
+                social
+            });
+
+        } catch (error) {
+            console.error("Update social error:", error);
+
+            if (error.name === "ValidationError") {
+                return res.status(400).json({ success: false, message: error.message });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update handle. Please try again."
+            });
         }
+    },
 
-        const social = await Social.findById(id);
-        if (!social) {
-            return res.status(404).json({ success: false, message: "Handle not found." });
+    delete_social: async (req, res) => {
+        try {
+            const { id } = req.params;
+
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(400).json({ success: false, message: "Invalid handle." });
+            }
+
+            const deleted = await Social.findByIdAndDelete(id);
+            if (!deleted) {
+                return res.status(404).json({ success: false, message: "Handle not found." });
+            }
+
+            return res.json({ success: true, message: "Social media handle deleted." });
+
+        } catch (error) {
+            console.error("Delete social error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete handle. Please try again."
+            });
         }
-
-        // The platform cannot be changed, only the handle or link
-        const built = buildSocial(social.platform, req.body.handle);
-        if (built.error) {
-            return res.status(400).json({ success: false, message: built.error });
-        }
-
-        social.handle = built.handle;
-        social.url = built.url;
-        social.updatedBy = req.admin?._id || req.admin?.id;
-        await social.save();
-
-        return res.json({
-            success: true,
-            message: "Social media handle updated successfully!",
-            social
-        });
-
-    } catch (error) {
-        console.error("Update social error:", error);
-
-        if (error.name === "ValidationError") {
-            return res.status(400).json({ success: false, message: error.message });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: "Unable to update handle. Please try again."
-        });
-    }
-},
-
-delete_social: async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid handle." });
-        }
-
-        const deleted = await Social.findByIdAndDelete(id);
-        if (!deleted) {
-            return res.status(404).json({ success: false, message: "Handle not found." });
-        }
-
-        return res.json({ success: true, message: "Social media handle deleted." });
-
-    } catch (error) {
-        console.error("Delete social error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to delete handle. Please try again."
-        });
-    }
-},
+    },
 
 
     adminLogout: (req, res) => {

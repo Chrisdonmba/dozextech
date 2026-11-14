@@ -115,87 +115,87 @@
         </div>
       </div>
       <form class="card" id="fm" novalidate data-id="<%= item._id %>">
-  <div class="f">
+        <div class="f">
 
-    <div class="full" data-f>
-      <label for="n">Name</label>
-      <input id="n" required value="<%= item.name %>" placeholder="e.g. UniFi U6 Pro Access Point">
-      <div class="err"></div>
-    </div>
-
-    <div data-f>
-      <label for="c">Category
-        <small><a href="/admin/category" style="color:var(--lnk)">Manage categories</a></small>
-      </label>
-      <select id="c" required>
-        <option value="">Select a category</option>
-        <% categories.forEach(category => { %>
-          <option value="<%= category._id %>"
-            <%= String(item.category) === String(category._id) ? "selected" : "" %>>
-            <%= category.name %>
-          </option>
-        <% }) %>
-      </select>
-      <div class="err"></div>
-    </div>
-
-    <div data-f>
-      <label for="b">Brand</label>
-      <input id="b" value="<%= item.brand || '' %>" placeholder="e.g. Ubiquiti">
-    </div>
-
-    <div data-f>
-      <label for="pr">Price (₦)</label>
-      <input id="pr" type="text" inputmode="decimal" required
-             value="<%= item.price != null ? item.price : '' %>" placeholder="e.g. 90000">
-      <div class="err"></div>
-    </div>
-
-    <div class="full" data-f>
-      <label for="ds">Product description</label>
-      <textarea id="ds" required
-        placeholder="Key specifications, what it is used for and what is included."><%= item.description %></textarea>
-      <div class="err"></div>
-    </div>
-
-    <div class="full" data-f id="imgbox">
-      <span class="lbl">Images <small>1 to 4 photos. The first one is the cover.</small></span>
-
-      <!-- Existing images -->
-      <div class="previews" id="existing">
-        <% item.images.forEach(image => { %>
-          <div class="eimg" data-public-id="<%= image.publicId %>"
-            style="position:relative;display:inline-block;margin:0 8px 8px 0">
-            <img src="<%= image.url %>" alt="Current image"
-              style="width:100px;height:100px;object-fit:cover;border-radius:8px"
-              onerror="this.onerror=null; this.src='/assets/img/no-image.jpg';">
-            <button type="button" class="rm"
-              style="position:absolute;top:4px;right:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#c0392b;color:#fff;font-size:12px">
-              Remove
-            </button>
+          <div class="full" data-f>
+            <label for="n">Name</label>
+            <input id="n" required value="<%= item.name %>" placeholder="e.g. UniFi U6 Pro Access Point">
+            <div class="err"></div>
           </div>
-        <% }) %>
-      </div>
 
-      <label class="drop">
-        <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
-        <b>Click to add more images</b>JPG, PNG or WEBP, up to 4 images in total
-      </label>
+          <div data-f>
+            <label for="c">Category
+              <small><a href="/admin/category" style="color:var(--lnk)">Manage categories</a></small>
+            </label>
+            <select id="c" required>
+              <option value="">Select a category</option>
+              <% categories.forEach(category=> { %>
+                <option value="<%= category._id %>" <%=String(item.category)===String(category._id) ? "selected" : "" %>
+                  >
+                  <%= category.name %>
+                </option>
+                <% }) %>
+            </select>
+            <div class="err"></div>
+          </div>
 
-      <!-- New image previews -->
-      <div class="previews" id="pv"></div>
-      <div class="err"></div>
-    </div>
+          <div data-f>
+            <label for="b">Brand</label>
+            <input id="b" value="<%= item.brand || '' %>" placeholder="e.g. Ubiquiti">
+          </div>
 
-  </div>
+          <div data-f>
+            <label for="pr">Price (₦) <small>optional</small></label>
+            <input id="pr" type="text" inputmode="decimal" value="<%= item.price != null ? item.price : '' %>"
+              placeholder="e.g. 90000">
+            <div class="err"></div>
+          </div>
 
-  <div class="actions">
-    <a class="btn" href="/admin/products">Cancel</a>
-    <button class="btn p" type="submit" id="save">Save changes</button>
-  </div>
-</form>
+          <div class="full" data-f>
+            <label for="ds">Product description</label>
+            <textarea id="ds" required
+              placeholder="Key specifications, what it is used for and what is included."><%= item.description %></textarea>
+            <div class="err"></div>
+          </div>
 
-<div id="form-notification" role="status" aria-live="polite" style="display:none"></div>
+          <div class="full" data-f id="imgbox">
+            <span class="lbl">Images <small>1 to 4 photos. The first one is the cover.</small></span>
+
+            <!-- Existing images -->
+            <div class="previews" id="existing">
+              <% item.images.forEach(image=> { %>
+                <div class="eimg" data-public-id="<%= image.publicId %>"
+                  style="position:relative;display:inline-block;margin:0 8px 8px 0">
+                  <img src="<%= image.url %>" alt="Current image"
+                    style="width:100px;height:100px;object-fit:cover;border-radius:8px"
+                    onerror="this.onerror=null; this.src='/assets/img/no-image.jpg';">
+                  <button type="button" class="rm"
+                    style="position:absolute;top:4px;right:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#c0392b;color:#fff;font-size:12px">
+                    Remove
+                  </button>
+                </div>
+                <% }) %>
+            </div>
+
+            <label class="drop">
+              <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
+              <b>Click to add more images</b>JPG, PNG or WEBP, up to 4 images in total
+            </label>
+
+            <!-- New image previews -->
+            <div class="previews" id="pv"></div>
+            <div class="err"></div>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <a class="btn" href="/admin/products">Cancel</a>
+          <button class="btn p" type="submit" id="save">Save changes</button>
+        </div>
+      </form>
+
+      <div id="form-notification" role="status" aria-live="polite" style="display:none"></div>
 
       <div id="form-notification" role="status" aria-live="polite" style="display:none"></div>
     </main>

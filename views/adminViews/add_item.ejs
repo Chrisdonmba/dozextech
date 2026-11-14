@@ -26,71 +26,70 @@
         cursor: not-allowed;
       }
 
-      
-/* Form notifications */
-#form-notification {
-  display: none;
-  padding: 14px 16px;
-  margin-bottom: 18px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 500;
-}
 
-#form-notification.error {
-  display: block;
-  color: #b42318;
-  background: #fef3f2;
-  border: 1px solid #fecdca;
-}
+      /* Form notifications */
+      #form-notification {
+        display: none;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 500;
+      }
 
-#form-notification.success {
-  display: block;
-  color: #067647;
-  background: #ecfdf3;
-  border: 1px solid #abefc6;
-}
+      #form-notification.error {
+        display: block;
+        color: #b42318;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+      }
 
-/* Field validation */
-[data-f].invalid input,
-[data-f].invalid select,
-[data-f].invalid textarea {
-  border-color: #dc2626 !important;
-}
+      #form-notification.success {
+        display: block;
+        color: #067647;
+        background: #ecfdf3;
+        border: 1px solid #abefc6;
+      }
 
-[data-f] .err {
-  display: none;
-  color: #dc2626;
-  font-size: 12px;
-  margin-top: 5px;
-}
+      /* Field validation */
+      [data-f].invalid input,
+      [data-f].invalid select,
+      [data-f].invalid textarea {
+        border-color: #dc2626 !important;
+      }
 
-[data-f].invalid .err {
-  display: block;
-}
+      [data-f] .err {
+        display: none;
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+      }
 
-/* Image previews */
-#pv {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
+      [data-f].invalid .err {
+        display: block;
+      }
 
-#pv img {
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
-  border-radius: 8px;
-}
+      /* Image previews */
+      #pv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
 
-/* Loading button */
-#save:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
+      #pv img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
 
+      /* Loading button */
+      #save:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
     </style>
 </head>
 
@@ -153,8 +152,8 @@
           <div><label for="b">Brand</label><input id="b" placeholder="e.g. Ubiquiti"></div>
 
           <div data-f>
-  <label for="pr">Price (₦)</label>
-  <input id="pr" type="text" inputmode="decimal" required placeholder="e.g. 90000">
+  <label for="pr">Price (₦) <small>optional</small></label>
+  <input id="pr" type="text" inputmode="decimal" placeholder="e.g. 90000">
   <div class="err">Enter a valid price.</div>
 </div>
 

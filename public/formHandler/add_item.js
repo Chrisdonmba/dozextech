@@ -156,13 +156,18 @@ function parsePrice(value) {
       valid = false;
     }
 
-    // Validate price
-    const price = parsePrice(priceInput.value);
+   // Validate price (optional: only checked when something is typed)
+const priceText = priceInput.value.trim();
+let price = null;
 
-    if (Number.isNaN(price)) {
-      showError(priceInput, "Enter a valid price, for example 90000.");
-      valid = false;
-    }
+if (priceText !== "") {
+  price = parsePrice(priceText);
+
+  if (Number.isNaN(price)) {
+    showError(priceInput, "Enter a valid price, for example 90000.");
+    valid = false;
+  }
+}
 
     // Validate description
     if (!descriptionInput.value.trim()) {
@@ -190,7 +195,7 @@ function parsePrice(value) {
     formData.append("name", nameInput.value.trim());
     formData.append("category", categoryInput.value);
     formData.append("brand", brandInput.value.trim());
-    formData.append("price", price);
+    formData.append("price", price === null ? "" : price);
     formData.append("description", descriptionInput.value.trim());
 
     selectedFiles.forEach(file => {
